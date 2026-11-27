@@ -1,133 +1,393 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SUPER AGENT // Neural Matrix Dashboard</title>
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEJO AI // 2D Office Ecosystem</title>
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Marked.js for Markdown -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  
-  <!-- Highlight.js for Code Highlighting -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  
-  <!-- FontAwesome 6 Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Custom Cyberpunk Styles -->
-  <link rel="stylesheet" href="/static/css/dashboard.css">
-</head>
-<body class="flex flex-col h-screen overflow-hidden text-slate-100 antialiased select-none">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              cyan: '#00f2fe',
+              blue: '#0284c7',
+              purple: '#a855f7',
+              gold: '#f59e0b',
+              emerald: '#10b981'
+            }
+          }
+        }
+      }
+    }
+  </script>
 
-  <!-- TOP HEADER HUD -->
-  <header class="border-b border-slate-800/80 bg-slate-950/90 px-6 py-2.5 flex items-center justify-between z-20 backdrop-blur-md">
-    <!-- Brand / Title -->
-    <div class="flex items-center space-x-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-600 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-        <i class="fa-solid fa-atom text-white text-lg animate-spin" style="animation-duration: 12s;"></i>
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Markdown Parser & Highlight.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Custom Dashboard CSS -->
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261116_2d_final_v2" />
+</head>
+<body class="relative h-screen w-screen overflow-hidden bg-slate-950 font-sans">
+
+  <!-- ========================================== -->
+  <!-- LAYER 1: 2D CORPORATE OFFICE ECOSYSTEM     -->
+  <!-- ========================================== -->
+  <div id="canvas2DLayer">
+    <div id="office2DViewport"></div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LAYER 2: TOP SLIM TACTICAL HEADER          -->
+  <!-- ========================================== -->
+  <header class="command-header">
+    <!-- Brand Bejo Corp -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-600 to-amber-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+        <i class="fa-solid fa-atom text-white text-sm animate-spin" style="animation-duration: 10s;"></i>
       </div>
       <div>
-        <div class="flex items-center space-x-2">
-          <h1 class="text-base font-extrabold tracking-wider bg-gradient-to-r from-cyan-400 via-teal-300 to-fuchsia-400 bg-clip-text text-transparent">
-            SUPER AGENT
-          </h1>
-          <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-700/80 text-cyan-300 tracking-wider">
-            VS CODE // 9ROUTER
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm font-extrabold tracking-wider bg-gradient-to-r from-cyan-300 via-teal-200 to-amber-300 bg-clip-text text-transparent">
+            BEJO AI
+          </span>
+          <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-700/60">
+            2D COMMAND CENTER
           </span>
         </div>
-        <p class="text-[11px] text-slate-400 font-mono">Autonomous Internet & Laptop Super-System</p>
+        <div class="text-[10px] text-slate-400 font-mono hidden xl:block">Bejo Corp Tower • 9Router Integrated</div>
       </div>
     </div>
 
-    <!-- 9Router & VS Code Telemetry Controls -->
-    <div class="flex items-center space-x-3 text-xs">
-      
-      <!-- 9Router Model Switcher -->
-      <div class="flex items-center space-x-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-inner">
-        <i class="fa-solid fa-brain text-fuchsia-400"></i>
-        <span class="text-slate-400 font-mono text-[11px]">Model:</span>
-        <select id="routerModelSelect" onchange="handleModelChange(event)" class="bg-slate-950 text-cyan-300 text-xs font-mono font-bold rounded px-2 py-0.5 border border-slate-700 focus:outline-none focus:border-cyan-400 cursor-pointer">
-          <option value="ag/gemini-3.8-flash-low">Loading models...</option>
+    <!-- Center Status & Model Bar -->
+    <div class="flex items-center gap-2">
+      <!-- 9Router Model Switcher with Cyber Pill -->
+      <div class="tactical-chip py-1 px-2.5 border border-purple-500/30 hover:border-purple-400/60 transition shadow-lg">
+        <i class="fa-solid fa-brain text-purple-400 text-xs"></i>
+        <select id="routerModelSelect" onchange="handleModelChange(event)" class="bg-transparent text-cyan-300 text-xs font-mono font-bold focus:outline-none cursor-pointer max-w-[210px] truncate">
+          <option value="auto-gemini" selected>⚡ Auto-Switch Dual Provider (Gemini + AI Studio)</option>
+          <optgroup label="⚡ Local Offline LLM (Bebas Kuota / 100% Offline)">
+            <option value="ollama/local">ollama/local (Qwen 2.5 1.5B Offline)</option>
+          </optgroup>
+          <optgroup label="⚡ Jalur Cepat (Google AI Studio)">
+            <option value="gemini/gemini-3.6-flash">gemini/gemini-3.6-flash (3s Respons Langsung)</option>
+            <option value="gemini/gemini-3.8-flash">gemini/gemini-3.8-flash (AI Studio Stabil)</option>
+            <option value="gemini/gemini-3.5-flash-lite">gemini/gemini-3.5-flash-lite (Lite)</option>
+          </optgroup>
+          <optgroup label="🌟 Antigravity Pool (Kuota 95%)">
+            <option value="ag/gemini-3.8-flash-low">ag/gemini-3.8-flash-low (Antigravity Cepat)</option>
+            <option value="ag/gemini-3.8-flash">ag/gemini-3.8-flash (Antigravity Standar)</option>
+            <option value="ag/gemini-3.8-flash-medium">ag/gemini-3.8-flash-medium (Logika)</option>
+            <option value="ag/gemini-3.8-flash-high">ag/gemini-3.8-flash-high (Detail Analisis)</option>
+          </optgroup>
+          <optgroup label="⚠️ Claude / GPT (Limit Mingguan)">
+            <option value="ag/claude-sonnet-4-6">ag/claude-sonnet-4-6 (Claude)</option>
+            <option value="ag/claude-opus-4-6-thinking">ag/claude-opus-4-6-thinking (Opus)</option>
+            <option value="ag/gpt-oss-120b-medium">ag/gpt-oss-120b-medium (Open GPT)</option>
+          </optgroup>
+        </select>
+        <span id="routerLatency" class="font-mono text-cyan-300 text-[10px] bg-slate-900/90 px-1.5 py-0.5 rounded border border-slate-700/80">24 ms</span>
+      </div>
+
+      <!-- State Status Pill -->
+      <div id="hologramStatePill" class="tactical-chip py-1 px-2.5 text-[10px] font-mono text-cyan-300 hidden md:flex items-center gap-1.5 border border-cyan-500/30">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span>IDLE / MONITORING</span>
+      </div>
+
+      <!-- 3D/2D Tower Floors Switcher -->
+      <div class="tactical-chip py-1 px-2.5 text-xs text-slate-300 border border-amber-500/30">
+        <i class="fa-solid fa-building text-amber-400 text-xs"></i>
+        <select onchange="if(window.hologramCore) { if(this.value==='all') window.hologramCore.overviewBuildingView(700); else window.hologramCore.goToFloor(Number(this.value)); }" class="bg-transparent text-slate-200 text-xs font-mono font-semibold focus:outline-none cursor-pointer">
+          <option value="all" selected>🏢 Semua Lantai (Overview Gedung)</option>
+          <option value="4">Lantai 4: Executive Suite (Bos Bejo & Abah Kiki)</option>
+          <option value="3">Lantai 3: Programming, Dev & Security (Nexus, Hunter, Arka, Docu)</option>
+          <option value="2">Lantai 2: Studio Video Clipper & Foto Editing (Vidi & Krea)</option>
+          <option value="1">Lantai 1: Pusat Data, Security & IoT (Aria, Vera, Ledger)</option>
+          <option value="0">Lantai B: Grand Rest Lounge (Tempat Istirahat) & Logistik (Karis)</option>
         </select>
       </div>
 
-      <!-- 9Router Status Pill -->
-      <div class="flex items-center space-x-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
-        <span id="routerStatusBadge" class="flex items-center font-mono font-medium text-emerald-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> 9Router
-        </span>
-        <span class="text-slate-600">|</span>
-        <span id="routerLatency" class="font-mono text-cyan-400 text-[11px]">-- ms</span>
+      <!-- Layout Mode Switcher (Split, Office 2D, Chat) -->
+      <div class="tactical-chip py-1 px-1.5 text-xs text-slate-300 border border-cyan-500/30 hidden sm:flex items-center gap-1">
+        <button onclick="setLayoutMode('split')" id="btnLayoutSplit" class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" title="Tampilan Sebelahan (Chat + Kantor 2D)">
+          <i class="fa-solid fa-table-columns mr-1"></i>Split
+        </button>
+        <button onclick="setLayoutMode('office')" id="btnLayoutOffice" class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-cyan-300" title="Tampilan Penuh Gedung Kantor 2D">
+          <i class="fa-solid fa-building mr-1"></i>Kantor
+        </button>
+        <button onclick="setLayoutMode('chat')" id="btnLayoutChat" class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-cyan-300" title="Tampilan Penuh Chat Messenger">
+          <i class="fa-solid fa-comments mr-1"></i>Chat
+        </button>
       </div>
+    </div>
 
-      <!-- VS Code Status Badge -->
-      <div id="vscodeStatusBadge" class="flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 font-mono text-slate-300">
-        <i class="fa-solid fa-code text-blue-400 mr-1.5"></i> VS Code
-      </div>
-
-      <!-- Battery Indicator -->
-      <div id="batteryStatus" class="flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1.5 font-mono text-slate-300">
-        <i class="fa-solid fa-battery-full text-emerald-400 mr-1"></i> 100%
-      </div>
-
-      <!-- Quick Command Palette Button -->
-      <button onclick="toggleCommandPalette()" title="Command Palette (Ctrl+K)" class="flex items-center space-x-1.5 bg-gradient-to-r from-cyan-950 to-slate-900 border border-cyan-500/40 hover:border-cyan-400 px-3 py-1.5 rounded-xl font-mono text-cyan-300 transition shadow-sm hover:shadow-cyan-500/20 cursor-pointer">
-        <i class="fa-solid fa-terminal text-xs text-cyan-400"></i>
-        <span class="text-[11px] font-semibold">Commands</span>
-        <kbd class="text-[9px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 font-sans">Ctrl+K</kbd>
+    <!-- Right Quick Controls (Floor Selector, DAG Graph, Drawer Toggles) -->
+    <div class="flex items-center gap-1 shrink-0">
+      <!-- Active Modal Close Quick Button (Appears only when a modal is open) -->
+      <button id="btnHeaderCloseModal" onclick="closeAllModals()" class="tactical-chip py-1 px-2.5 text-xs font-bold text-rose-300 bg-rose-950/90 hover:bg-rose-900 border border-rose-500/60 hover:border-rose-400 transition hidden shadow-lg shadow-rose-950/50 flex items-center gap-1.5 cursor-pointer" title="Tutup Modal & Kembali ke Tampilan Gedung Kantor (ESC)">
+        <i class="fa-solid fa-xmark text-rose-400"></i>
+        <span id="headerCloseModalText">✕ Tutup Preview</span>
       </button>
 
-      <!-- Panel Toggle Controls -->
-      <div class="flex items-center space-x-1 bg-slate-900/90 border border-slate-700/80 rounded-xl p-1">
-        <button id="btnToggleLeft" onclick="toggleLeftPanel()" title="Toggle Panel Kiri (Hardware HUD)" class="w-7 h-7 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-slate-800 flex items-center justify-center transition">
-          <i class="fa-solid fa-table-columns"></i>
-        </button>
-        <button id="btnToggleRight" onclick="toggleRightPanel()" title="Toggle Panel Kanan (Visual / Preview)" class="w-7 h-7 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-slate-800 flex items-center justify-center transition">
-          <i class="fa-solid fa-chart-line"></i>
-        </button>
-      </div>
+      <!-- Fullscreen Gedung Button -->
+      <button onclick="if(window.hologramCore) window.hologramCore.toggleFullscreenBuilding()" id="btnFullscreenGedung" class="tactical-chip py-1 px-2 text-xs font-semibold text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-400 transition" title="Tampilan Fullscreen Pas di Gedung (Shortcut: F / F11)">
+        <i class="fa-solid fa-expand text-cyan-400"></i>
+        <span class="hidden md:inline">Fullscreen</span>
+      </button>
 
+      <!-- Tempat Istirahat Lounge Button -->
+      <button onclick="if(window.hologramCore) window.hologramCore.sendAgentsToRestLounge()" id="btnRestLounge" class="tactical-chip py-1 px-2 text-xs font-semibold text-emerald-300 hover:text-white border border-emerald-500/40 hover:border-emerald-400 transition" title="Kirim Tim ke Tempat Istirahat & Lounge (Lantai B)">
+        <i class="fa-solid fa-couch text-emerald-400"></i>
+        <span class="hidden lg:inline">Istirahat</span>
+      </button>
+
+      <!-- Direct Outputs Files & Explorer Button -->
+      <button onclick="openOutputsFolder()" class="tactical-chip py-1 px-2 text-xs font-semibold text-amber-300 hover:text-white border border-amber-500/40 hover:border-amber-400 transition" title="Buka Folder Outputs di File Explorer Laptop (D:\super agent\outputs)">
+        <i class="fa-solid fa-folder-open text-amber-400"></i>
+        <span class="hidden md:inline">Folder Outputs</span>
+      </button>
+
+      <!-- Toggle Chat HUD Button -->
+      <button onclick="toggleChatHUD()" id="btnToggleChat" class="tactical-chip py-1 px-2 text-xs font-semibold text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-400 transition" title="Toggle Floating Chat (Tampilkan/Sembunyikan Obrolan)">
+        <i class="fa-solid fa-comments text-cyan-400"></i>
+        <span class="hidden xl:inline">Chat</span>
+      </button>
+
+      <!-- Google Account Status & Auth Button -->
+      <button id="btnGoogleAuth" onclick="openGoogleAuthModal()" class="tactical-chip py-1 px-2 text-xs font-semibold text-rose-300 hover:text-white border border-rose-500/40 hover:border-rose-400 transition flex items-center gap-1.5" title="Integrasi Akun Google & Gmail API">
+        <i class="fa-brands fa-google text-rose-400"></i>
+        <span id="googleAuthLabel" class="hidden md:inline font-mono">Google</span>
+      </button>
+
+      <!-- Telegram Mobile Remote Button -->
+      <button id="btnTelegramRemote" onclick="openTelegramModal()" class="tactical-chip py-1 px-2 text-xs font-semibold text-sky-300 hover:text-white border border-sky-500/40 hover:border-sky-400 transition flex items-center gap-1.5" title="Kontrol & Approval via Telegram Handphone">
+        <i class="fa-brands fa-telegram text-sky-400"></i>
+        <span id="telegramStatusLabel" class="hidden md:inline font-mono">Telegram HP</span>
+      </button>
+
+      <!-- HR Onboarding Email Button -->
+      <button onclick="openOnboardingEmailModal()" class="tactical-chip py-1 px-2 text-xs font-semibold text-amber-300 hover:text-white border border-amber-500/40 hover:border-amber-400 transition flex items-center gap-1.5" title="Susun & Kirim Email Karyawan Baru (HR Bejo Corp)">
+        <i class="fa-solid fa-envelope-open-text text-amber-400"></i>
+        <span class="hidden md:inline font-mono">Email HR</span>
+      </button>
+
+      <!-- DAG Neural Graph Button -->
+      <button onclick="openDagModal()" class="tactical-chip py-1 px-2 text-xs font-semibold text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-400 transition" title="Lihat Neural DAG Execution Graph">
+        <i class="fa-solid fa-diagram-project text-cyan-400"></i>
+        <span class="hidden xl:inline">DAG</span>
+      </button>
+
+      <!-- Open Hardware Drawer -->
+      <button onclick="toggleDrawer('drawerLeft')" class="tactical-chip py-1 px-2 text-xs font-semibold text-slate-300 hover:text-cyan-300 border border-slate-700 hover:border-cyan-500/40 transition" title="Hardware Telemetry & File Sandbox">
+        <i class="fa-solid fa-microchip text-emerald-400"></i>
+        <span class="hidden xl:inline">Laptop</span>
+      </button>
+
+      <!-- Open Skills Drawer -->
+      <button onclick="toggleDrawer('drawerRight')" class="tactical-chip py-1 px-2 text-xs font-semibold text-slate-300 hover:text-purple-300 border border-slate-700 hover:border-purple-500/40 transition" title="14 Active Modular Skills">
+        <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+        <span class="hidden xl:inline">Skills</span>
+      </button>
     </div>
   </header>
 
-  <!-- MAIN 3-COLUMN TACTICAL GRID -->
-  <div class="flex-1 flex overflow-hidden relative">
+  <!-- ========================================== -->
+  <!-- LAYER 3: SMARTPHONE CHAT HUD (MOBILE ON SIDE) -->
+  <!-- ========================================== -->
+  <aside id="floatingChatHUD" class="floating-chat-hud">
+    <!-- Smartphone Top Bezel / Dynamic Island / Status Bar -->
+    <div class="pt-2 px-5 pb-1 flex items-center justify-between text-[10px] text-slate-400 font-mono select-none bg-slate-950 shrink-0 border-b border-slate-900">
+      <span id="phoneClock" class="font-bold text-slate-300">17:35</span>
+      <div class="w-20 h-3.5 bg-black rounded-full border border-slate-800 flex items-center justify-center gap-1.5 px-2 shadow-inner">
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+      </div>
+      <div class="flex items-center gap-1 text-[9px] text-slate-400">
+        <i class="fa-solid fa-signal"></i>
+        <span>5G</span>
+        <i class="fa-solid fa-battery-full text-[11px] text-emerald-400 ml-0.5"></i>
+      </div>
+    </div>
 
-    <!-- COLUMN 1: HARDWARE TELEMETRY & SANDBOX (LEFT 72) -->
-    <aside id="leftSidebar" class="sidebar-panel w-80 shrink-0 border-r border-slate-800/80 bg-slate-950/60 p-4 flex flex-col space-y-4 overflow-y-auto">
-      
-      <!-- Laptop Hardware HUD -->
-      <div class="glass-panel rounded-2xl p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center">
-            <i class="fa-solid fa-microchip mr-2 text-cyan-400"></i> Laptop Hardware
-          </h2>
-          <span class="text-[10px] text-slate-500 font-mono">Real-Time</span>
+    <!-- Messenger App Header -->
+    <div class="px-3.5 py-2 bg-slate-900 border-b border-cyan-500/30 flex items-center justify-between text-xs shrink-0 shadow-md">
+      <div class="flex items-center gap-2 overflow-hidden">
+        <!-- Team Avatars Stack (Clickable to Quick Tag & Inspect) -->
+        <div class="flex -space-x-1.5 overflow-hidden shrink-0">
+          <button type="button" onclick="quickTagBot('dewa')" class="w-6 h-6 rounded-full bg-amber-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="👑 Abah Kiki (Dewa)">👑</button>
+          <button type="button" onclick="quickTagBot('bejo')" class="w-6 h-6 rounded-full bg-cyan-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="👔 Bos Bejo (General Manager)">👔</button>
+          <button type="button" onclick="quickTagBot('nexus')" class="w-6 h-6 rounded-full bg-purple-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="💻 Nexus (Senior Dev & Coding God)">💻</button>
+          <button type="button" onclick="quickTagBot('hunter')" class="w-6 h-6 rounded-full bg-red-600 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="🐞 Hunter (Bug Hunter & Auditor)">🐞</button>
+          <button type="button" onclick="quickTagBot('arka')" class="w-6 h-6 rounded-full bg-amber-600 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="🏗️ Arka (Software Architect & Build)">🏗️</button>
+          <button type="button" onclick="quickTagBot('krea')" class="w-6 h-6 rounded-full bg-rose-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="🎨 Krea (UI/UX Designer & Web Builder)">🎨</button>
+          <button type="button" onclick="quickTagBot('vidi')" class="w-6 h-6 rounded-full bg-pink-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="🎬 Vidi (Video Clipper & Foto)">🎬</button>
+          <button type="button" onclick="quickTagBot('docu')" class="w-6 h-6 rounded-full bg-indigo-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="📄 Docu (Document Architect)">📄</button>
+          <button type="button" onclick="quickTagBot('aria')" class="w-6 h-6 rounded-full bg-sky-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="🔍 Aria (Lead Data Researcher)">🔍</button>
+          <button type="button" onclick="quickTagBot('vera')" class="w-6 h-6 rounded-full bg-orange-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="🛡️ Vera (Chief Security Officer)">🛡️</button>
+          <button type="button" onclick="quickTagBot('ledger')" class="w-6 h-6 rounded-full bg-emerald-500 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="⚙️ Ledger (Hardware & Telemetry)">⚙️</button>
+          <button type="button" onclick="quickTagBot('karis')" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-slate-900 flex items-center justify-center text-[10px] text-white font-bold hover:scale-110 transition cursor-pointer" title="📨 Karis (Gudang Logistik & Dispatcher)">📨</button>
         </div>
+        <div class="truncate">
+          <div class="font-bold text-white text-xs truncate">Bejo Corp Command Messenger</div>
+          <div class="text-[9px] font-mono text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>12 Bot Spesialis Siaga</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button onclick="clearChatStream()" class="p-1 rounded text-slate-400 hover:text-cyan-300 text-xs transition" title="Bersihkan Obrolan">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button onclick="minimizeChatHUD(event)" class="p-1 rounded text-slate-400 hover:text-amber-400 text-xs transition" title="Minimize ke Dock (Model Facebook)">
+          <i class="fa-solid fa-minus"></i>
+        </button>
+      </div>
+    </div>
 
-        <!-- CPU Gauge -->
-        <div class="space-y-1 mb-3">
+    <!-- Scrollable Messenger Chat Screen -->
+    <div id="chatStream" class="flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-2.5 select-text font-sans">
+      <!-- Quick Action Prompt Chips -->
+      <div class="flex flex-wrap gap-1 pb-1 border-b border-slate-800/80">
+        <button onclick="sendQuickPrompt('Karis, siapkan paket lamaran kerja dan CV ATS untuk posisi Python Developer di Sydney, lalu siapkan pengiriman emailnya!')" class="px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-blue-300 border border-blue-500/20 text-[9px] transition flex items-center gap-1">
+          <i class="fa-solid fa-paper-plane text-blue-400"></i> Karis Kirim Lamaran
+        </button>
+        <button onclick="sendQuickPrompt('Karis, kirimkan ringkasan status sistem ke WhatsApp nomor 08123456789')" class="px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/20 text-[9px] transition flex items-center gap-1">
+          <i class="fa-brands fa-whatsapp text-emerald-400"></i> Karis Kirim WA
+        </button>
+        <button onclick="sendQuickPrompt('Aria dan Vera, cari data lowongan kerja Australia 2025 resmi dan saring keabsahan portalnya tanpa hoax')" class="px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-sky-500/20 text-[9px] transition flex items-center gap-1">
+          <i class="fa-solid fa-magnifying-glass text-sky-400"></i> Aria & Vera (Pusat Data)
+        </button>
+        <button onclick="sendQuickPrompt('Nexus, buatkan website portofolio modern di sandbox, periksa arsitektur Arka dan scan bug Hunter lalu buka di VS Code')" class="px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-purple-300 border border-purple-500/20 text-[9px] transition flex items-center gap-1">
+          <i class="fa-solid fa-code text-purple-400"></i> Nexus, Arka & Hunter (Dev L2)
+        </button>
+        <button onclick="sendQuickPrompt('Vidi, potong klip video highlight durasi 30 detik rasio vertikal 9:16 untuk YouTube Shorts dan buatkan thumbnail fotonya!')" class="px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-pink-300 border border-pink-500/20 text-[9px] transition flex items-center gap-1">
+          <i class="fa-solid fa-scissors text-pink-400"></i> Vidi Clip Video 9:16
+        </button>
+        <button onclick="sendQuickPrompt('Hunter, lakukan audit Bug Bounty mendalam OWASP Top 10 pada endpoint sistem dan cek potensi celah IDOR/SSRF!')" class="px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-rose-300 border border-rose-500/20 text-[9px] transition flex items-center gap-1">
+          <i class="fa-solid fa-shield-virus text-rose-400"></i> Hunter Bug Bounty
+        </button>
+      </div>
+    </div>
+
+    <!-- Phone Bottom Home Indicator Bar -->
+    <div class="py-1 bg-slate-950 shrink-0 flex justify-center border-t border-slate-900">
+      <div class="w-24 h-1 bg-slate-700 rounded-full"></div>
+    </div>
+
+    <!-- Hidden Sub-Elements required by app.js -->
+    <div class="hidden">
+      <span id="hologramStateDesc">Bejo siap menerima perintah.</span>
+      <div id="hologramWaveform"></div>
+      <div id="routerStatusBadge"></div>
+      <div id="vscodeStatusBadge"></div>
+      <div id="batteryStatus"></div>
+    </div>
+  </aside>
+
+  <!-- Facebook-Style Minimized Chat Dock (At Bottom-Left) -->
+  <div id="minimizedChatDock" class="facebook-chat-dock hidden" onclick="maximizeChatHUD()">
+    <div class="relative shrink-0">
+      <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-600 to-indigo-600 flex items-center justify-center text-xs text-white shadow font-bold">
+        👔
+      </div>
+      <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-slate-900 animate-pulse"></span>
+    </div>
+    <div class="overflow-hidden flex-1 text-left min-w-0">
+      <div class="flex items-center justify-between gap-1">
+        <span class="text-[11px] font-bold text-slate-100 truncate">Bejo Messenger</span>
+        <span id="dockTime" class="text-[8px] font-mono text-slate-400">Baru</span>
+      </div>
+      <div id="dockLastMessage" class="text-[10px] text-cyan-300 font-mono truncate">
+        Siaga menerima titah Abah Kiki...
+      </div>
+    </div>
+    <div class="text-slate-400 hover:text-white shrink-0 pl-1 text-[10px]">
+      <i class="fa-solid fa-chevron-up"></i>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LAYER 4: FLOATING SPOTLIGHT PROMPT BAR     -->
+  <!-- ========================================== -->
+  <div class="spotlight-prompt-bar">
+    <!-- Attachment Previews Container (Images & Documents) -->
+    <div id="imagePreviewContainer" class="hidden flex items-center gap-2 overflow-x-auto pb-1.5"></div>
+
+    <form id="chatForm" action="javascript:void(0);" onsubmit="handleChatSubmit(event); return false;" class="flex items-center gap-2">
+      <!-- Universal Upload (PDF, Word DOCX, Text, Images) -->
+      <input type="file" id="imageFileInput" accept=".pdf,.docx,.doc,.txt,.json,.md,image/*" multiple class="hidden" onchange="handleImageFileSelect(event)" />
+      <button type="button" onclick="document.getElementById('imageFileInput').click()" title="Lampirkan Dokumen (PDF, Word DOCX, CV) atau Gambar (Bisa juga Paste Ctrl+V)" class="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-cyan-400 border border-slate-700/60 transition flex items-center justify-center shrink-0 relative">
+        <i class="fa-solid fa-paperclip text-xs"></i>
+        <span id="imageCountBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-fuchsia-600 rounded-full text-[9px] font-bold text-white flex items-center justify-center"></span>
+      </button>
+
+      <!-- Input Text Field -->
+      <input 
+        type="text" 
+        id="userInput" 
+        autocomplete="off"
+        placeholder="Perintahkan Bejo (Ketik instruksi, lampirkan CV PDF/Word, atau paste Ctrl+V)..." 
+        class="flex-1 bg-transparent text-slate-100 placeholder-slate-500 text-xs sm:text-sm focus:outline-none font-sans px-1"
+      />
+
+      <!-- Send Button -->
+      <button type="submit" id="sendBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5 shrink-0">
+        <span>Kirim</span>
+        <i class="fa-solid fa-paper-plane text-[10px]"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LAYER 5: SLIDE-OUT TACTICAL DRAWERS        -->
+  <!-- ========================================== -->
+
+  <!-- DRAWER KIRI: LAPTOP HARDWARE & SANDBOX -->
+  <aside id="drawerLeft" class="tactical-drawer">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2 text-cyan-300 font-bold text-xs uppercase tracking-wider">
+        <i class="fa-solid fa-microchip"></i>
+        <span>Laptop Hardware & Sandbox</span>
+      </div>
+      <button onclick="toggleDrawer('drawerLeft')" class="text-slate-400 hover:text-white text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Hardware Telemetry Gauges -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+        <!-- CPU -->
+        <div class="space-y-1">
           <div class="flex justify-between text-xs font-mono">
-            <span class="text-slate-400">CPU Usage</span>
+            <span class="text-slate-400">CPU Load</span>
             <span id="cpuGaugeVal" class="text-cyan-400 font-bold">0%</span>
           </div>
-          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
-            <div id="cpuProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
+            <div id="cpuProgressBar" class="h-full bg-cyan-400 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- RAM Gauge -->
-        <div class="space-y-1 mb-3">
+        <!-- RAM -->
+        <div class="space-y-1">
           <div class="flex justify-between text-xs font-mono">
             <span class="text-slate-400">RAM Usage</span>
             <span id="ramGaugeVal" class="text-purple-400 font-bold">0%</span>
           </div>
-          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
-            <div id="ramProgressBar" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
+            <div id="ramProgressBar" class="h-full bg-purple-400 transition-all duration-300" style="width: 0%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 font-mono">
             <span>Memory Allocated</span>
@@ -135,31 +395,57 @@
           </div>
         </div>
 
-        <!-- Disk Partitions -->
-        <div class="space-y-1.5">
-          <span class="text-[11px] text-slate-400 font-mono">Storage Partitions:</span>
-          <div id="diskList" class="space-y-1"></div>
+        <!-- Storage C: -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-mono">
+            <span class="text-slate-400">Storage C:</span>
+            <span id="diskGaugeVal" class="text-emerald-400 font-bold">-- GB Free</span>
+          </div>
+          <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
+            <div id="diskProgressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Storage D: -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-mono">
+            <span class="text-slate-400">Storage D:</span>
+            <span id="diskD_GaugeVal" class="text-teal-400 font-bold">-- GB Free</span>
+          </div>
+          <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
+            <div id="diskD_ProgressBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Battery & VS Code Status -->
+        <div class="flex items-center justify-between pt-1 border-t border-slate-800 text-[11px] font-mono">
+          <span id="batteryStatus" class="text-slate-300 flex items-center">
+            <i class="fa-solid fa-battery-full text-emerald-400 mr-1.5"></i> 100%
+          </span>
+          <span id="vscodeStatusBadge" class="text-blue-400 flex items-center">
+            <i class="fa-solid fa-code mr-1"></i> VS Code Standby
+          </span>
         </div>
       </div>
 
-      <!-- IoT Hardware & Microcontroller Center -->
-      <div class="glass-panel rounded-2xl p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold text-pink-300 uppercase tracking-wider flex items-center">
-            <i class="fa-solid fa-satellite-dish mr-2 text-pink-400"></i> IoT & Serial COM
-          </h2>
-          <button onclick="scanSerialPorts()" class="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center font-mono">
+      <!-- IoT & Hardware Control Hub -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-pink-300 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-satellite-dish text-pink-400"></i> IoT & USB COM
+          </span>
+          <button onclick="scanSerialPorts()" class="text-cyan-400 hover:text-cyan-300 text-[10px] font-mono">
             <i class="fa-solid fa-arrows-rotate mr-1"></i> Scan
           </button>
         </div>
 
         <!-- Active Serial Ports List -->
-        <div id="serialPortList" class="space-y-1 font-mono mb-3">
-          <span class="text-slate-500 text-[11px] italic">Klik scan untuk deteksi USB mikrokontroler.</span>
+        <div id="serialPortList" class="space-y-1 font-mono text-[11px]">
+          <span class="text-slate-500 italic">Klik scan untuk deteksi USB COM.</span>
         </div>
 
         <!-- Quick MQTT Switches -->
-        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
           <div class="flex justify-between items-center mb-1.5">
             <span class="text-[11px] text-slate-400 font-mono">MQTT Smart Relay</span>
             <span class="text-[10px] font-mono text-emerald-400">HiveMQ</span>
@@ -175,248 +461,723 @@
         </div>
       </div>
 
-      <!-- Sandbox Artifacts Explorer -->
-      <div class="glass-panel rounded-2xl p-4 shadow-xl flex-1 flex flex-col min-h-[160px]">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center">
-            <i class="fa-solid fa-folder-tree mr-2 text-amber-400"></i> Workspace Sandbox
-          </h2>
-          <button onclick="fetchSandboxFiles()" class="text-slate-400 hover:text-white text-xs">
-            <i class="fa-solid fa-rotate"></i>
+      <!-- Sandbox File Browser -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-300">
+          <span class="flex items-center gap-1.5">
+            <i class="fa-solid fa-folder-tree text-amber-400"></i> Sandbox Local Files
+          </span>
+          <button onclick="fetchSandboxFiles()" class="text-cyan-400 hover:text-cyan-300 text-[10px]">
+            <i class="fa-solid fa-rotate mr-1"></i> Refresh
           </button>
         </div>
-        <div id="sandboxFileList" class="flex-1 overflow-y-auto space-y-1 pr-1 font-mono text-xs">
-          <span class="text-slate-500 italic text-[11px]">Memuat file sandbox...</span>
+        <div id="sandboxFileList" class="space-y-1 text-xs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- DRAWER KANAN: SKILLS & TASK SCHEDULER -->
+  <aside id="drawerRight" class="tactical-drawer">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2 text-purple-300 font-bold text-xs uppercase tracking-wider">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Active Skills & Tasks</span>
+      </div>
+      <button onclick="toggleDrawer('drawerRight')" class="text-slate-400 hover:text-white text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Virtual ESP32 Simulator Card -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-pink-500/30 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-pink-300 font-mono flex items-center gap-1.5">
+            <i class="fa-solid fa-microchip text-pink-400"></i> Virtual ESP32 Simulator
+          </span>
+          <button id="toggleSimulatorBtn" onclick="toggleVirtualSimulator()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-pink-600/20 hover:bg-pink-600/30 text-pink-300 border border-pink-500/40">
+            Start Node
+          </button>
+        </div>
+        <div id="simulatorTelemetry" class="text-[11px] font-mono text-slate-400 space-y-1 bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+          <div>Status: <span id="simStatus" class="text-slate-500">STOPPED</span></div>
+          <div>Relay: <span id="simRelay" class="text-slate-300">OFF</span></div>
+          <div>Sensors: <span id="simSensors" class="text-cyan-300">Temp: -- °C | Hum: -- %</span></div>
         </div>
       </div>
 
-    </aside>
-
-    <!-- COLUMN 2: REAC ENGINE & STREAMING CHAT (CENTER) -->
-    <main class="flex-1 flex flex-col bg-slate-950/80 min-w-0">
-
-      <!-- Stream Message Feed -->
-      <div id="chatStream" class="flex-1 overflow-y-auto p-6 space-y-4">
-        
-        <!-- Welcome Hero Banner -->
-        <div class="glass-panel p-6 rounded-3xl border border-cyan-500/30 max-w-3xl shadow-2xl">
-          <div class="flex items-start space-x-4">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
-              <i class="fa-solid fa-brain text-white text-xl"></i>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-white mb-1">
-                Selamat Datang di <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-fuchsia-400 bg-clip-text text-transparent">Super Agent</span>!
-              </h3>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                Super Agent terhubung langsung dengan <strong>VS Code</strong> dan ditenagai oleh <strong>9Router</strong> pada laptop Anda. Mampu mengeksekusi riset internet langsung, menulis aplikasi, mengontrol file lokal, menjalankan terminal PowerShell, serta memonitor hardware & IoT.
-              </p>
-              
-              <!-- Quick Prompt Buttons -->
-              <div class="mt-4 flex flex-wrap gap-2 text-xs">
-                <button onclick="sendQuickPrompt('Cek spesifikasi hardware dan beban kerja laptop saya sekarang')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 transition flex items-center">
-                  <i class="fa-solid fa-gauge mr-1.5"></i> Cek Hardware Laptop
-                </button>
-                <button onclick="sendQuickPrompt('Riset di internet tentang fitur terbaru 9Router dan AI router modern, lalu rangkum')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-teal-300 border border-teal-500/30 transition flex items-center">
-                  <i class="fa-solid fa-globe mr-1.5"></i> Riset Web 9Router
-                </button>
-                <button onclick="sendQuickPrompt('Buatkan aplikasi web kalkulator sains interaktif lengkap dengan HTML, CSS animasi, dan JS ke sandbox, lalu tampilkan di live preview')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-fuchsia-300 border border-fuchsia-500/30 transition flex items-center">
-                  <i class="fa-solid fa-laptop-code mr-1.5"></i> Buat Aplikasi Web
-                </button>
-                <button onclick="sendQuickPrompt('Scan port USB mikrokontroler di laptop ini apakah ada Arduino atau ESP32')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-pink-300 border border-pink-500/30 transition flex items-center">
-                  <i class="fa-solid fa-microchip mr-1.5"></i> Scan USB COM
-                </button>
-              </div>
-            </div>
-          </div>
+      <!-- 11 Modular Skills List -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-300 flex items-center justify-between">
+          <span>Modular Skills (Semua Aktif & Siap Pakai)</span>
+          <button onclick="fetchSkills()" class="text-purple-400 hover:text-purple-300 text-[10px]"><i class="fa-solid fa-rotate"></i></button>
         </div>
-
-      </div>
-
-      <!-- User Input Prompt Dock -->
-      <div class="p-4 border-t border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-        <!-- Image Preview Container -->
-        <div id="imagePreviewContainer" class="max-w-4xl mx-auto mb-2 hidden flex items-center gap-3 overflow-x-auto pb-1"></div>
-
-        <form id="chatForm" class="max-w-4xl mx-auto flex items-center space-x-3">
-          
-          <button type="button" onclick="resetSession()" title="Reset Sesi" class="px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-
-          <!-- Upload / Screenshot Button -->
-          <input type="file" id="imageFileInput" accept="image/*" multiple class="hidden" onchange="handleImageFileSelect(event)" />
-          <button type="button" onclick="document.getElementById('imageFileInput').click()" title="Kirim Screenshot / Unggah Gambar (Bisa juga Paste Ctrl+V)" class="px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-cyan-400 hover:text-cyan-300 border border-slate-800 transition relative">
-            <i class="fa-solid fa-image"></i>
-            <span id="imageCountBadge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 bg-gradient-to-r from-pink-500 to-fuchsia-600 rounded-full text-[10px] font-bold text-white flex items-center justify-center border-2 border-slate-950 shadow"></span>
-          </button>
-
-          <div class="flex-1 relative">
-            <input
-              type="text"
-              id="userInput"
-              placeholder="Perintahkan Super Agent (Paste screenshot Ctrl+V atau ketik perintah)..."
-              class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl px-5 py-3.5 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-slate-100 placeholder-slate-500 shadow-inner font-sans"
-              autocomplete="off"
-            />
-          </div>
-
-          <button
-            type="submit"
-            id="sendBtn"
-            class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-500 to-fuchsia-600 hover:from-cyan-400 hover:to-fuchsia-500 text-white font-bold text-sm transition shadow-lg shadow-cyan-500/25 flex items-center space-x-2 shrink-0 cursor-pointer"
-          >
-            <span>Kirim</span>
-            <i class="fa-solid fa-paper-plane text-xs"></i>
-          </button>
-
-        </form>
-      </div>
-
-    </main>
-
-    <!-- COLUMN 3: VISUALIZATION CANVAS & LIVE PREVIEW (RIGHT) -->
-    <section id="rightSidebar" class="sidebar-panel w-1/3 shrink-0 border-l border-slate-800/80 bg-slate-950/90 flex flex-col overflow-hidden">
-      
-      <!-- Tab Controls Header -->
-      <div class="border-b border-slate-800/80 bg-slate-900/60 p-2.5 flex items-center justify-between overflow-x-auto">
-        <div class="flex items-center space-x-1.5 shrink-0">
-          <button id="tabDag" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-            <i class="fa-solid fa-diagram-project mr-1"></i> DAG Graph
-          </button>
-          <button id="tabPreview" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">
-            <i class="fa-solid fa-eye mr-1"></i> Preview
-          </button>
-          <button id="tabSkills" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">
-            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Skills
-          </button>
-          <button id="tabScheduler" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">
-            <i class="fa-solid fa-clock mr-1"></i> Tasks
-          </button>
-          <button id="tabCode" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">
-            <i class="fa-solid fa-code mr-1"></i> Inspector
-          </button>
+        <div id="skillsContainer" class="space-y-2">
+          <!-- Populated via JS -->
         </div>
       </div>
 
-      <!-- Tab Content Area -->
-      <div class="flex-1 relative overflow-hidden">
-        
-        <!-- PANE 1: INTERACTIVE NEURAL DAG GRAPH -->
-        <div id="paneDag" class="w-full h-full">
-          <div id="dagCanvasContainer"></div>
+      <!-- Scheduled Tasks -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="text-xs font-bold text-slate-300 flex items-center justify-between">
+          <span>Scheduled Background Tasks</span>
+          <button onclick="fetchScheduledTasks()" class="text-amber-400 hover:text-amber-300 text-[10px]"><i class="fa-solid fa-rotate"></i></button>
         </div>
-
-        <!-- PANE 2: LIVE WEB / SANDBOX APP PREVIEW (IFRAME) -->
-        <div id="panePreview" class="hidden w-full h-full flex flex-col bg-slate-950">
-          <!-- Browser URL Bar -->
-          <div class="bg-slate-900 px-3 py-2 border-b border-slate-800 flex items-center justify-between text-xs font-mono">
-            <span id="previewUrlLabel" class="text-slate-400 truncate max-w-xs">http://localhost:7860/sandbox/...</span>
-            <div class="flex items-center space-x-2">
-              <button onclick="document.getElementById('previewFrame').src += ''" class="text-cyan-400 hover:text-white" title="Reload Frame">
-                <i class="fa-solid fa-rotate-right"></i>
-              </button>
-              <button onclick="window.open(document.getElementById('previewFrame').src, '_blank')" class="text-slate-400 hover:text-white" title="Buka di Tab Baru">
-                <i class="fa-solid fa-external-link"></i>
-              </button>
-            </div>
-          </div>
-          <!-- Sandbox Iframe -->
-          <iframe id="previewFrame" class="flex-1 w-full h-full bg-white border-0" src="about:blank"></iframe>
+        <div id="tasksContainer" class="space-y-2">
+          <!-- Populated via JS -->
         </div>
-
-        <!-- PANE: SKILLS & VIRTUAL HARDWARE LAB -->
-        <div id="paneSkills" class="hidden w-full h-full flex flex-col bg-slate-950 p-4 overflow-y-auto space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div>
-              <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center">
-                <i class="fa-solid fa-wand-magic-sparkles mr-2 text-cyan-400"></i> Active Skills Hub
-              </h3>
-              <p class="text-[11px] text-slate-500 font-mono">Declarative agent plugins with manifest.json</p>
-            </div>
-            <button onclick="fetchSkills()" class="text-xs text-slate-400 hover:text-white"><i class="fa-solid fa-rotate"></i></button>
-          </div>
-          <div id="skillsContainer" class="space-y-2.5"></div>
-
-          <!-- Virtual ESP32 Hardware Simulator Card -->
-          <div class="glass-panel p-3.5 rounded-xl border border-pink-500/30 mt-4">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-pink-300 font-mono flex items-center">
-                <i class="fa-solid fa-microchip mr-1.5 text-pink-400"></i> Virtual ESP32 Simulator
-              </span>
-              <button id="toggleSimulatorBtn" onclick="toggleVirtualSimulator()" class="px-2.5 py-1 rounded text-[11px] font-bold bg-pink-600/20 hover:bg-pink-600/30 text-pink-300 border border-pink-500/40">
-                Start Node
-              </button>
-            </div>
-            <div id="simulatorTelemetry" class="text-[11px] font-mono text-slate-400 space-y-1">
-              <div>Status: <span id="simStatus" class="text-slate-500">STOPPED</span></div>
-              <div>Relay State: <span id="simRelay" class="text-slate-300">OFF</span></div>
-              <div>Sensors: <span id="simSensors" class="text-cyan-300">Temp: -- °C | Hum: -- %</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PANE: TASK SCHEDULER & CRON JOBS -->
-        <div id="paneScheduler" class="hidden w-full h-full flex flex-col bg-slate-950 p-4 overflow-y-auto space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div>
-              <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center">
-                <i class="fa-solid fa-clock mr-2 text-amber-400"></i> Autonomous Task Scheduler
-              </h3>
-              <p class="text-[11px] text-slate-500 font-mono">Recurring agent jobs & background monitors</p>
-            </div>
-            <button onclick="fetchScheduledTasks()" class="text-xs text-slate-400 hover:text-white"><i class="fa-solid fa-rotate"></i></button>
-          </div>
-          <div id="tasksContainer" class="space-y-2.5"></div>
-        </div>
-
-        <!-- PANE 3: CODE & FILE INSPECTOR -->
-        <div id="paneCode" class="hidden w-full h-full flex flex-col bg-slate-950 p-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-            <span id="codeFileName" class="text-xs font-mono font-bold text-cyan-300">Pilih file untuk inspeksi</span>
-            <button onclick="openInVSCode(document.getElementById('codeFileName').textContent)" class="px-2.5 py-1 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs font-mono">
-              <i class="fa-solid fa-code mr-1"></i> Buka di VS Code
-            </button>
-          </div>
-          <pre class="flex-1 overflow-auto rounded-xl bg-slate-900 p-4 text-xs font-mono"><code id="codeViewerContent" class="language-javascript">// Klik file di panel Sandbox untuk melihat isi kode di sini</code></pre>
-        </div>
-
       </div>
+    </div>
+  </aside>
 
-    </section>
+  <!-- ========================================== -->
+  <!-- MODAL GLOBAL BACKDROP                      -->
+  <!-- ========================================== -->
+  <div id="globalModalBackdrop" class="modal-backdrop-layer hidden" onclick="closeAllModals()"></div>
 
+  <!-- ========================================== -->
+  <!-- LAYER 6: MODAL SANDBOX LIVE PREVIEW        -->
+  <!-- ========================================== -->
+  <div id="previewModal" class="hidden">
+    <div class="modal-header-bar">
+      <div class="flex items-center gap-2 text-xs font-bold text-cyan-300">
+        <i class="fa-solid fa-eye text-cyan-400"></i>
+        <span id="previewModalTitle">Live Preview Web Sandbox</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openPreviewInDefaultBrowser()" class="text-slate-300 hover:text-white text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition hidden sm:flex items-center gap-1.5" title="Buka di Browser Utama Laptop">
+          <i class="fa-solid fa-laptop text-amber-400"></i> Browser Laptop
+        </button>
+        <button onclick="openPreviewInNewTab()" class="text-slate-300 hover:text-white text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-up-right-from-square text-cyan-400"></i> Buka di Tab Baru
+        </button>
+        <button onclick="closePreviewModal()" class="modal-close-btn" title="Tutup Preview (ESC)">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Tutup (ESC)</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 w-full h-full bg-slate-950 relative">
+      <iframe id="previewFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" class="w-full h-full border-none"></iframe>
+    </div>
   </div>
 
-  <!-- Command Palette Modal (Ctrl + K) -->
-  <div id="cmdPaletteModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-start justify-center pt-24 px-4 transition-all" onclick="if(event.target===this) toggleCommandPalette()">
-    <div class="glass-panel w-full max-w-xl rounded-2xl border border-cyan-500/40 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-      <div class="p-3.5 border-b border-slate-800 flex items-center space-x-3 bg-slate-900/90">
-        <i class="fa-solid fa-magnifying-glass text-cyan-400"></i>
-        <input 
-          id="cmdPaletteInput"
-          type="text" 
-          placeholder="Cari perintah atau ketik aksi cepat (mis: model, reset, vscode, scan, preview)..."
-          class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none font-sans"
-          oninput="filterCommandPalette(this.value)"
-          onkeydown="handleCommandKey(event)"
-        />
-        <kbd class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700 font-mono">ESC</kbd>
+  <!-- ========================================== -->
+  <!-- LAYER 7: MODAL DAG NEURAL GRAPH            -->
+  <!-- ========================================== -->
+  <div id="dagModal" class="hidden">
+    <div class="modal-header-bar">
+      <div class="flex items-center gap-2 text-xs font-bold text-cyan-300 font-mono">
+        <i class="fa-solid fa-diagram-project text-cyan-400"></i>
+        <span>NEURAL DAG EXECUTION GRAPH</span>
       </div>
-      <div id="cmdPaletteResults" class="p-2 max-h-80 overflow-y-auto space-y-1 font-sans text-xs">
-        <!-- Rendered items -->
+      <div class="flex items-center gap-2">
+        <button onclick="if(window.dagRenderer) window.dagRenderer.resetView()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrows-to-dot text-cyan-400"></i> Fit View
+        </button>
+        <button onclick="closeDagModal()" class="modal-close-btn" title="Tutup DAG (ESC)">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Tutup (ESC)</span>
+        </button>
       </div>
-      <div class="p-2 border-t border-slate-800/80 bg-slate-950/80 flex items-center justify-between text-[11px] text-slate-500 font-mono px-4">
-        <span>Gunakan panah ↑ ↓ untuk navigasi, Enter untuk pilih</span>
-        <span class="text-cyan-400 font-bold">SUPER MATRIX</span>
+    </div>
+    <div class="flex-1 w-full h-full relative overflow-hidden bg-slate-950">
+      <div id="dagCanvasContainer" class="w-full h-full"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LAYER 8: MODAL CODE & SCRIPT INSPECTOR     -->
+  <!-- ========================================== -->
+  <div id="codeModal" class="hidden">
+    <div class="modal-header-bar">
+      <div class="flex items-center gap-2 text-xs font-bold text-cyan-300 font-mono">
+        <i class="fa-solid fa-code text-cyan-400"></i>
+        <span id="codeModalTitle">Code Inspector</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openInVSCode(document.getElementById('codeModalTitle').textContent)" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs font-mono flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-code text-blue-400"></i> Buka di VS Code
+        </button>
+        <button onclick="closeCodeModal()" class="modal-close-btn" title="Tutup Code Inspector (ESC)">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Tutup (ESC)</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 w-full h-full p-4 overflow-auto bg-slate-950">
+      <pre class="rounded-xl bg-slate-900 p-4 text-xs font-mono text-cyan-300 leading-relaxed overflow-x-auto"><code id="codeViewerContent"></code></pre>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LAYER 9: MODAL GOOGLE AUTH & ACCOUNT       -->
+  <!-- ========================================== -->
+  <div id="googleAuthModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="modal-header-bar flex items-center justify-between p-4 border-b border-slate-800">
+        <div class="flex items-center gap-2 text-sm font-bold text-rose-300">
+          <i class="fa-brands fa-google text-rose-400"></i>
+          <span>Integrasi Akun Google & Gmail</span>
+        </div>
+        <button onclick="closeGoogleAuthModal()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">
+          ✕ ESC
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs text-slate-300">
+        <!-- Connected State -->
+        <div id="googleStatusConnected" class="hidden p-4 rounded-xl bg-slate-950/90 border border-emerald-500/40 space-y-3">
+          <div class="flex items-center gap-3">
+            <img id="googleUserPic" class="w-10 h-10 rounded-full border border-emerald-400/50 object-cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="User" />
+            <div>
+              <div id="googleUserName" class="font-bold text-white text-sm">Nama Pengguna</div>
+              <div id="googleUserEmail" class="text-slate-400 font-mono text-[11px]">email@gmail.com</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-emerald-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Gmail API Aktif (Siap kirim email resmi)</span>
+          </div>
+          <button onclick="logoutGoogleAccount()" class="w-full py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/40 font-bold transition">
+            <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Putuskan Akun Google
+          </button>
+        </div>
+
+        <!-- Disconnected State -->
+        <div id="googleStatusDisconnected" class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3 text-center">
+          <div class="w-12 h-12 rounded-full bg-rose-950/50 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400 text-xl">
+            <i class="fa-brands fa-google"></i>
+          </div>
+          <div class="font-bold text-white text-sm">Belum Terhubung ke Google</div>
+          <p class="text-slate-400 text-[11px] leading-relaxed">Hubungkan akun Google Anda untuk mengirim email langsung melalui Gmail API tanpa blokir verifikasi dua langkah.</p>
+          <button id="btnStartGoogleLogin" onclick="startGoogleLogin()" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold transition shadow-lg shadow-rose-900/30 flex items-center justify-center gap-2">
+            <i class="fa-brands fa-google"></i>
+            <span>Login dengan Akun Google</span>
+          </button>
+        </div>
+
+        <!-- Credentials Config Accordion -->
+        <div class="border-t border-slate-800 pt-3">
+          <button onclick="toggleGoogleCredsForm()" class="w-full flex items-center justify-between text-slate-400 hover:text-cyan-300 py-1 font-mono text-[11px]">
+            <span>⚙️ Pengaturan Client ID & Secret Google</span>
+            <i id="googleCredsArrow" class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div id="googleCredsForm" class="hidden mt-3 space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-mono mb-1">GOOGLE_CLIENT_ID:</label>
+              <input type="text" id="inputGoogleClientId" placeholder="xxxx.apps.googleusercontent.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-300 text-xs font-mono focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-mono mb-1">GOOGLE_CLIENT_SECRET:</label>
+              <input type="password" id="inputGoogleClientSecret" placeholder="GOCSPX-xxxx" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-300 text-xs font-mono focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <button onclick="saveGoogleCredentials()" class="w-full py-1.5 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 font-bold transition">
+              Simpan Kredensial ke .env
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+  <!-- ========================================== -->
+  <!-- LAYER 10: MODAL ONBOARDING EMAIL COMPOSER  -->
+  <!-- ========================================== -->
+  <div id="onboardingEmailModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header-bar flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950/60">
+        <div class="flex items-center gap-2 text-sm font-bold text-amber-300">
+          <i class="fa-solid fa-envelope-open-text text-amber-400"></i>
+          <span>Penyusunan & Pengiriman Email Karyawan Baru (HR Bejo Corp)</span>
+        </div>
+        <button onclick="closeOnboardingEmailModal()" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">
+          ✕ ESC
+        </button>
+      </div>
 
-  <!-- Main App Scripts -->
-  <script src="/static/js/dag_renderer.js"></script>
-  <script src="/static/js/app.js"></script>
+      <div class="p-5 flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 text-xs text-slate-300">
+        <!-- Form Left: Metadata Karyawan -->
+        <div class="md:col-span-5 space-y-3">
+          <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Data Karyawan Baru</span>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Nama Lengkap Karyawan:</label>
+            <input type="text" id="onboardEmpName" value="Ahmad Farhan" placeholder="e.g. Ahmad Farhan" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Alamat Email Karyawan:</label>
+            <input type="email" id="onboardEmpEmail" placeholder="ahmad.farhan@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-mono mb-1">Posisi / Role:</label>
+              <input type="text" id="onboardEmpRole" value="Senior Python Developer" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-mono mb-1">Departemen:</label>
+              <input type="text" id="onboardEmpDept" value="Technology & Dev" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 font-mono mb-1">Tanggal Mulai:</label>
+              <input type="text" id="onboardEmpStartDate" value="Senin Depan, 09.00 WIB" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 font-mono mb-1">Mode Kerja:</label>
+              <select id="onboardEmpWorkMode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none">
+                <option value="Hybrid" selected>Hybrid</option>
+                <option value="Onsite">Onsite (Kantor HQ)</option>
+                <option value="Remote">Remote Penuh</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Manager / Mentor Pendamping:</label>
+            <input type="text" id="onboardEmpManager" value="Abah Kiki" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Gaya Bahasa / Tone Pesan:</label>
+            <select id="onboardEmpTone" onchange="generateOnboardingEmail()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-300 font-bold focus:border-amber-400 focus:outline-none">
+              <option value="warm" selected>🤝 Hangat & Ramah (Kekeluargaan)</option>
+              <option value="formal">👔 Korporat Resmi (Formal Executive)</option>
+              <option value="tech_startup">🚀 Modern Tech & Agile (Kasual Dinamis)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Catatan Khusus / Perlengkapan:</label>
+            <textarea id="onboardEmpNotes" rows="2" placeholder="e.g. Akses laptop kantor disiapkan oleh IT Support di Lantai 1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs focus:border-amber-400 focus:outline-none"></textarea>
+          </div>
+
+          <button onclick="generateOnboardingEmail()" class="w-full py-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 font-bold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+            <span>Susun Pesan Profesional</span>
+          </button>
+        </div>
+
+        <!-- Preview Right: Live Editor & Dispatch -->
+        <div class="md:col-span-7 flex flex-col space-y-3">
+          <div class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+              <span>Draf Pesan Siap Kirim</span>
+            </div>
+            <span id="onboardSendMethodBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Metode: Deteksi Otomatis</span>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Subjek Email:</label>
+            <input type="text" id="onboardEmailSubject" placeholder="Subjek akan muncul di sini..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-300 font-bold focus:border-cyan-400 focus:outline-none" />
+          </div>
+
+          <div class="flex-1 flex flex-col min-h-[220px]">
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">Isi Pesan (Bisa Diedit):</label>
+            <textarea id="onboardEmailBody" class="w-full flex-1 bg-slate-950 border border-slate-700 rounded-lg p-3 text-slate-200 font-mono text-[11px] leading-relaxed focus:border-cyan-400 focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div id="onboardStatusBox" class="hidden p-2.5 rounded-lg text-[11px]"></div>
+
+          <button id="btnSendOnboardingEmail" onclick="sendOnboardingEmailNow()" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold transition shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Kirim Email Sekarang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LAYER 11: MODAL TELEGRAM MOBILE REMOTE     -->
+  <!-- ========================================== -->
+  <div id="telegramModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-sky-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="modal-header-bar flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950/60">
+        <div class="flex items-center gap-2 text-sm font-bold text-sky-300">
+          <i class="fa-brands fa-telegram text-sky-400"></i>
+          <span>Kontrol & Persetujuan Jarak Jauh (Telegram HP)</span>
+        </div>
+        <button onclick="closeTelegramModal()" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">
+          ✕ ESC
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs text-slate-300">
+        <!-- Status Banner -->
+        <div id="telegramStatusBanner" class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white flex items-center gap-2">
+              <span id="telegramStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+              <span id="telegramBotName">Bot Telegram: Belum Dikonfigurasi</span>
+            </span>
+            <span id="telegramPollingBadge" class="text-[9px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">OFFLINE</span>
+          </div>
+          <div id="telegramChatIdText" class="text-[11px] text-slate-400 font-mono">Chat ID HP: Belum terhubung</div>
+        </div>
+
+        <!-- Quick Guide -->
+        <div class="p-3 rounded-xl bg-sky-950/30 border border-sky-500/20 text-[11px] space-y-1.5 leading-relaxed text-sky-200">
+          <div class="font-bold text-sky-300 flex items-center gap-1">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Cara Menghubungkan Handphone:</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300 text-[10px]">
+            <li>Buka Telegram di HP & cari bot <strong>@BotFather</strong></li>
+            <li>Ketik <code>/newbot</code>, ikuti petunjuk & salin <strong>API Token</strong></li>
+            <li>Tempelkan token ke kolom di bawah lalu klik <strong>Simpan & Aktifkan</strong></li>
+            <li>Buka bot Anda di HP, klik <strong>Start</strong> atau ketik instruksi pertama!</li>
+          </ol>
+        </div>
+
+        <!-- Credentials Form -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">TELEGRAM_BOT_TOKEN:</label>
+            <input type="password" id="inputTelegramBotToken" placeholder="1234567890:ABCdefGhIJKlmNoPQRsTUVwxyZ" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-300 text-xs font-mono focus:border-sky-400 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">TELEGRAM_CHAT_ID (Opsional, otomatis terisi saat kirim pesan dari HP):</label>
+            <input type="text" id="inputTelegramChatId" placeholder="e.g. 123456789" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs font-mono focus:border-sky-400 focus:outline-none" />
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="saveTelegramConfig()" class="flex-1 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition shadow flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Simpan & Aktifkan Bot</span>
+            </button>
+            <button onclick="testTelegramPing()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 text-xs font-bold transition flex items-center gap-1" title="Kirim Notifikasi Uji Coba ke HP">
+              <i class="fa-solid fa-bell"></i>
+              <span>Test Ping</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-20 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmdPaletteModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-start justify-center pt-20 px-4">
+    <div class="w-full max-w-xl bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-3 border-b border-slate-800 flex items-center gap-2">
+        <i class="fa-solid fa-terminal text-cyan-400 text-sm"></i>
+        <input type="text" id="cmdPaletteInput" placeholder="Ketik perintah (e.g. Model, Hardware, Reset)..." class="flex-1 bg-transparent text-sm text-white focus:outline-none" />
+        <kbd class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">ESC</kbd>
+      </div>
+      <div id="cmdPaletteList" class="max-h-72 overflow-y-auto p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Scripts with Cache-Busting -->
+  <script src="/static/js/dag_renderer.js?v=20261121_google_auth"></script>
+  <script src="/static/js/office_2d.js?v=20261121_google_auth"></script>
+  <script src="/static/js/app.js?v=20261121_google_auth"></script>
+
+  <!-- Interactive Controls Helper Script -->
+  <script>
+    function toggleChatHUD() {
+      const hud = document.getElementById("floatingChatHUD");
+      if (!hud) return;
+      if (hud.classList.contains("collapsed")) {
+        maximizeChatHUD();
+      } else {
+        minimizeChatHUD();
+      }
+    }
+
+    function minimizeChatHUD(e) {
+      if (e) e.stopPropagation();
+      const hud = document.getElementById("floatingChatHUD");
+      const dock = document.getElementById("minimizedChatDock");
+      const btn = document.getElementById("btnToggleChat");
+      if (hud) hud.classList.add("collapsed");
+      if (dock) dock.classList.remove("hidden");
+      if (btn) btn.classList.remove("text-cyan-400");
+    }
+
+    function maximizeChatHUD() {
+      const hud = document.getElementById("floatingChatHUD");
+      const dock = document.getElementById("minimizedChatDock");
+      const btn = document.getElementById("btnToggleChat");
+      if (hud) hud.classList.remove("collapsed");
+      if (dock) dock.classList.add("hidden");
+      if (btn) btn.classList.add("text-cyan-400");
+    }
+
+    function updateDockTicker(text) {
+      const ticker = document.getElementById("dockLastMessage");
+      const dockTime = document.getElementById("dockTime");
+      if (ticker && text) ticker.textContent = text;
+      if (dockTime) dockTime.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+
+    function toggleDrawer(drawerId) {
+      const drawer = document.getElementById(drawerId);
+      if (drawer) {
+        drawer.classList.toggle("open");
+      }
+    }
+
+    function clearChatStream() {
+      const stream = document.getElementById("chatStream");
+      if (stream) {
+        stream.innerHTML = `
+          <div class="flex flex-wrap gap-1.5 pb-1 border-b border-slate-800/80">
+            <button onclick="sendQuickPrompt('Riset lowongan kerja Australia untuk WNI, cek validitas resmi bersama Vera, dan buatkan rangkuman file PDF dan DOCX oleh Docu!')" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/20 text-[10px] transition flex items-center gap-1">
+              <i class="fa-solid fa-file-pdf text-rose-400"></i> Riset Kerja & Ekspor PDF/DOCX
+            </button>
+            <button onclick="sendQuickPrompt('Cek spesifikasi hardware dan beban kerja laptop saya')" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/20 text-[10px] transition flex items-center gap-1">
+              <i class="fa-solid fa-gauge text-cyan-400"></i> Cek Hardware
+            </button>
+            <button onclick="sendQuickPrompt('Buat website landing page portofolio modern di sandbox dan buka di VS Code')" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-purple-300 border border-purple-500/20 text-[10px] transition flex items-center gap-1">
+              <i class="fa-solid fa-code text-purple-400"></i> Buat Website & Buka VS Code
+            </button>
+          </div>
+        `;
+      }
+      // Reset server memory to clear token bloat
+      fetch("/api/chat/reset", { method: "POST" })
+        .then(() => showToast("Memori percakapan dibersihkan!"))
+        .catch(err => console.error("Reset error:", err));
+      if (window.dagRenderer) window.dagRenderer.clearGraph();
+    }
+
+    function openSandboxFolder() {
+      fetch("/api/sandbox/open-folder", { method: "POST" })
+        .then(() => showToast("📂 Folder sandbox dibuka di File Explorer Windows!"))
+        .catch(err => showToast("Error: " + err.message));
+    }
+
+    function updateModalBackdrop() {
+      const p = !document.getElementById("previewModal")?.classList.contains("hidden");
+      const d = !document.getElementById("dagModal")?.classList.contains("hidden");
+      const c = !document.getElementById("codeModal")?.classList.contains("hidden");
+      const backdrop = document.getElementById("globalModalBackdrop");
+      const headerCloseBtn = document.getElementById("btnHeaderCloseModal");
+      const headerCloseText = document.getElementById("headerCloseModalText");
+
+      if (backdrop) {
+        if (p || d || c) backdrop.classList.remove("hidden");
+        else backdrop.classList.add("hidden");
+      }
+
+      if (headerCloseBtn) {
+        if (p || d || c) {
+          headerCloseBtn.classList.remove("hidden");
+          if (headerCloseText) {
+            if (p) headerCloseText.textContent = "✕ Tutup Preview";
+            else if (d) headerCloseText.textContent = "✕ Tutup DAG";
+            else if (c) headerCloseText.textContent = "✕ Tutup Code";
+          }
+        } else {
+          headerCloseBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    function closeAllModals() {
+      closePreviewModal();
+      closeDagModal();
+      closeCodeModal();
+      if (typeof closeGoogleAuthModal === "function") closeGoogleAuthModal();
+      if (typeof closeOnboardingEmailModal === "function") closeOnboardingEmailModal();
+      if (typeof closeTelegramModal === "function") closeTelegramModal();
+      document.getElementById("drawerLeft")?.classList.remove("open");
+      document.getElementById("drawerRight")?.classList.remove("open");
+      if (window.hologramCore?.hideColleagueCard) {
+        window.hologramCore.hideColleagueCard();
+      }
+    }
+
+    document.addEventListener("mousedown", (e) => {
+      const activeModals = [
+        document.getElementById("previewModal"),
+        document.getElementById("dagModal"),
+        document.getElementById("codeModal")
+      ].filter(m => m && !m.classList.contains("hidden"));
+
+      if (activeModals.length > 0) {
+        const clickedInside = activeModals.some(m => m.contains(e.target));
+        const isTrigger = e.target.closest("button[onclick*='Modal'], button[onclick*='preview'], [onclick*='openPreview']");
+        if (!clickedInside && !isTrigger) {
+          closeAllModals();
+        }
+      }
+    });
+
+    function openPreviewModal(url) {
+      const modal = document.getElementById("previewModal");
+      const frame = document.getElementById("previewFrame");
+      if (modal && frame) {
+        frame.src = url || "about:blank";
+        modal.classList.remove("hidden");
+        updateModalBackdrop();
+      }
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById("previewModal");
+      const frame = document.getElementById("previewFrame");
+      if (frame) frame.src = "about:blank";
+      if (modal) modal.classList.add("hidden");
+      updateModalBackdrop();
+    }
+
+    function openPreviewInNewTab() {
+      const frame = document.getElementById("previewFrame");
+      if (frame && frame.src && frame.src !== "about:blank") window.open(frame.src, "_blank");
+    }
+
+    function openPreviewInDefaultBrowser() {
+      const frame = document.getElementById("previewFrame");
+      if (frame && frame.src && frame.src !== "about:blank") {
+        fetch("/api/browser/open", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: frame.src })
+        }).then(() => showToast("Membuka di browser laptop!"));
+      }
+    }
+
+    function openDagModal() {
+      const modal = document.getElementById("dagModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        updateModalBackdrop();
+        if (window.dagRenderer) {
+          setTimeout(() => window.dagRenderer.drawLinks(), 100);
+        }
+      }
+    }
+
+    function closeDagModal() {
+      const modal = document.getElementById("dagModal");
+      if (modal) modal.classList.add("hidden");
+      updateModalBackdrop();
+    }
+
+    function openCodeModal(filename, content) {
+      const modal = document.getElementById("codeModal");
+      if (modal) {
+        const titleEl = document.getElementById("codeModalTitle");
+        if (titleEl) titleEl.textContent = filename || "Code Inspector";
+        const codeBlock = document.getElementById("codeViewerContent");
+        if (codeBlock) {
+          codeBlock.textContent = content || "";
+          if (window.hljs) hljs.highlightElement(codeBlock);
+        }
+        modal.classList.remove("hidden");
+        updateModalBackdrop();
+      }
+    }
+
+    function closeCodeModal() {
+      const modal = document.getElementById("codeModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    // Layout Switcher: Split, Office 2D, Chat
+    let currentLayoutMode = "split";
+    function setLayoutMode(mode) {
+      currentLayoutMode = mode;
+      const hud = document.getElementById("floatingChatHUD");
+      const btnSplit = document.getElementById("btnLayoutSplit");
+      const btnOffice = document.getElementById("btnLayoutOffice");
+      const btnChat = document.getElementById("btnLayoutChat");
+
+      [btnSplit, btnOffice, btnChat].forEach(b => {
+        if (b) {
+          b.className = "px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-cyan-300";
+        }
+      });
+
+      if (mode === "split") {
+        if (btnSplit) btnSplit.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+        if (hud) {
+          hud.classList.remove("collapsed", "fullscreen-chat");
+        }
+        if (window.hologramCore) {
+          window.hologramCore.overviewBuildingView(500);
+          window.hologramCore.onResize();
+        }
+      } else if (mode === "office") {
+        if (btnOffice) btnOffice.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+        minimizeChatHUD();
+        if (window.hologramCore) {
+          window.hologramCore.overviewBuildingView(500);
+          window.hologramCore.onResize();
+        }
+      } else if (mode === "chat") {
+        if (btnChat) btnChat.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+        maximizeChatHUD();
+        if (hud) hud.classList.add("fullscreen-chat");
+      }
+    }
+
+    // Quick Tag / Mention Bot in Chat
+    function quickTagBot(botId) {
+      const input = document.getElementById("userInput");
+      if (input) {
+        input.value = `@${botId} ` + input.value.replace(/@\w+\s*/g, "");
+        input.focus();
+      }
+      if (window.hologramCore && typeof window.hologramCore.showColleagueCard === "function") {
+        window.hologramCore.showColleagueCard(botId);
+      }
+    }
+
+    // Mobile View Tab Switcher (Screens < 768px)
+    function setMobileTab(tab) {
+      const hud = document.getElementById("floatingChatHUD");
+      const mTabChat = document.getElementById("mTabChat");
+      const mTabOffice = document.getElementById("mTabOffice");
+
+      [mTabChat, mTabOffice].forEach(b => b?.classList.remove("active"));
+
+      if (tab === "chat") {
+        if (mTabChat) mTabChat.classList.add("active");
+        maximizeChatHUD();
+      } else if (tab === "office") {
+        if (mTabOffice) mTabOffice.classList.add("active");
+        minimizeChatHUD();
+        if (window.hologramCore) window.hologramCore.onResize();
+      }
+    }
+  </script>
+
+  <!-- Mobile Bottom Tab Navigation Bar (Screens < 768px) -->
+  <nav id="mobileTabBar" class="mobile-nav-bar md:hidden">
+    <button onclick="setMobileTab('chat')" id="mTabChat" class="mobile-nav-btn active">
+      <i class="fa-solid fa-comments"></i>
+      <span>Chat</span>
+    </button>
+    <button onclick="setMobileTab('office')" id="mTabOffice" class="mobile-nav-btn">
+      <i class="fa-solid fa-building"></i>
+      <span>Kantor 2D</span>
+    </button>
+    <button onclick="toggleDrawer('drawerLeft')" class="mobile-nav-btn">
+      <i class="fa-solid fa-folder-open"></i>
+      <span>Outputs</span>
+    </button>
+    <button onclick="openDagModal()" class="mobile-nav-btn">
+      <i class="fa-solid fa-diagram-project"></i>
+      <span>DAG</span>
+    </button>
+  </nav>
 </body>
 </html>

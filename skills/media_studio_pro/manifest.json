@@ -1,0 +1,14 @@
+{
+  "name": "media_studio_pro",
+  "version": "1.0.0",
+  "displayName": "Media Studio: Photo & Video Creator",
+  "description": "Studio visual multimedia: editing & kompresi foto, filter warna, manipulasi grafis Pillow, pembuatan animasi, dan rendering video klip MP4 via MoviePy.",
+  "category": "creative",
+  "author": "Bejo AI Core",
+  "risk": "low",
+  "permissions": [
+    "filesystem:read",
+    "filesystem:write",
+    "process:execute"
+  ]
+}

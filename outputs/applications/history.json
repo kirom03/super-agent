@@ -1,0 +1,52 @@
+[
+  {
+    "timestamp": "2026-11-21T11:54:27.030113",
+    "recipient_email": "test@example.com",
+    "company": "Penerima Email",
+    "position": "Informasi Resmi",
+    "subject": "Test Subject",
+    "smtp_sent": false,
+    "attached_count": 0,
+    "note": "Catatan koneksi email: Connection unexpectedly closed. Berkas draf lamaran telah diamankan di sandbox."
+  },
+  {
+    "timestamp": "2026-11-21T11:56:46.292974",
+    "recipient_email": "rian.pratama@example.com",
+    "company": "Penerima Email",
+    "position": "Informasi Resmi",
+    "subject": "Welcome to Bejo Corp!",
+    "smtp_sent": false,
+    "attached_count": 0,
+    "note": "Catatan koneksi email: Connection unexpectedly closed. Berkas draf lamaran telah diamankan di sandbox."
+  },
+  {
+    "timestamp": "2026-11-21T11:59:06.060208",
+    "recipient_email": "farhan.engineer@bejo.corp",
+    "company": "Penerima Email",
+    "position": "Informasi Resmi",
+    "subject": "Selamat Bergabung di Bejo Corp! - Sambutan & Panduan Hari Pertama (Ahmad Farhan)",
+    "smtp_sent": false,
+    "attached_count": 0,
+    "note": "Catatan koneksi email: Connection unexpectedly closed. Berkas draf lamaran telah diamankan di sandbox."
+  },
+  {
+    "timestamp": "2026-11-21T12:31:38.328210",
+    "recipient_email": "recruitment@startupunico.com",
+    "company": "Penerima Email",
+    "position": "Informasi Resmi",
+    "subject": "Lamaran Pekerjaan: Lead Backend Engineer - Muhammad Kirom",
+    "smtp_sent": false,
+    "attached_count": 1,
+    "note": "Catatan koneksi email: Connection unexpectedly closed. Berkas draf lamaran telah diamankan di sandbox."
+  },
+  {
+    "timestamp": "2026-11-21T12:44:41.237261",
+    "recipient_email": "client@enterprise.com",
+    "company": "Penerima Email",
+    "position": "Informasi Resmi",
+    "subject": "Laporan Kemajuan Proyek Q4",
+    "smtp_sent": false,
+    "attached_count": 0,
+    "note": "Catatan koneksi email: Connection unexpectedly closed. Berkas draf lamaran telah diamankan di sandbox."
+  }
+]

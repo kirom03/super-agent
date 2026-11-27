@@ -1,11 +1,38 @@
 import os
 import sys
 
-# Force UTF-8 encoding on Windows console
+# Force UTF-8 encoding & patch Windows asyncio WinError 10054 on proactor shutdown
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    try:
+        import socket
+        from asyncio.proactor_events import _ProactorBasePipeTransport
+
+        def _safe_call_connection_lost(self, exc):
+            if self._called_connection_lost:
+                return
+            try:
+                self._protocol.connection_lost(exc)
+            finally:
+                if hasattr(self._sock, "shutdown") and self._sock.fileno() != -1:
+                    try:
+                        self._sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                if self._sock is not None:
+                    self._sock.close()
+                    self._sock = None
+                server = self._server
+                if server is not None:
+                    server._detach()
+                    self._server = None
+                self._called_connection_lost = True
+
+        _ProactorBasePipeTransport._call_connection_lost = _safe_call_connection_lost
     except Exception:
         pass
 
@@ -53,22 +80,65 @@ def print_banner():
     vscode_active = is_vscode_running()
     table.add_row("💻 VS Code Integration", "[bold green]TERHUBUNG[/bold green]" if vscode_active else "[yellow]STANDBY[/yellow]", "Workspace: d:\\super agent")
 
-    # 3. Web Dashboard
-    url = f"http://{SERVER_HOST}:{SERVER_PORT}"
-    table.add_row("🌐 Neural Dashboard", f"[bold cyan]{url}[/bold cyan]", "Interactive DAG & Live Preview")
+    # 3. Local Offline LLM (Ollama GGUF Native)
+    from core.local_llm_runner import start_local_runner, is_port_listening
+    local_ready = start_local_runner()
+    if local_ready or is_port_listening():
+        table.add_row("⚡ Local Offline LLM", "[bold green]ONLINE[/bold green] (Port 11435)", "Qwen 2.5 1.5B (GGUF Native / Offline)")
+    else:
+        table.add_row("⚡ Local Offline LLM", "[bold yellow]STANDBY[/bold yellow]", "Tersedia saat offline")
+
+    # 4. Web Dashboard
+    local_url = f"http://localhost:{SERVER_PORT}"
+    ip_url = local_url
+    try:
+        import socket
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        local_ip = s.getsockname()[0]
+        s.close()
+        ip_url = f"http://{local_ip}:{SERVER_PORT}"
+    except Exception:
+        local_ip = "127.0.0.1"
+
+    table.add_row("🌐 Neural Dashboard (Laptop)", f"[bold cyan]{local_url}[/bold cyan]", "Buka di Browser Laptop")
+    if ip_url != local_url:
+        table.add_row("📱 Dashboard Akses Handphone", f"[bold green]{ip_url}[/bold green]", "Buka di Browser HP (Satu Wi-Fi)")
 
     console.print(Panel(banner_text, border_style="cyan"))
     console.print(table)
-    console.print(f"\n[bold green]✓ Server sedang berjalan di: [link={url}]{url}[/link][/bold green]")
+    console.print(f"\n[bold green]✓ Buka di Browser Laptop: [link={local_url}]{local_url}[/link][/bold green]")
+    if ip_url != local_url:
+        console.print(f"[bold cyan]✓ Buka di Browser HP: [link={ip_url}]{ip_url}[/link][/bold cyan]")
+    console.print("[dim]Catatan: Browser tidak mengizinkan http://0.0.0.0 (ERR_ADDRESS_INVALID). Gunakan link di atas.[/dim]")
     console.print("[dim]Tekan Ctrl+C untuk menghentikan server.[/dim]\n")
 
-    # Automatically launch browser
+def free_port(port: int = SERVER_PORT):
+    """Frees the target port if occupied by a dangling process to prevent [Errno 10048]."""
     try:
-        webbrowser.open(url)
+        import psutil
+        current_pid = os.getpid()
+        for conn in psutil.net_connections():
+            if conn.laddr and conn.laddr.port == port and conn.status == "LISTEN":
+                if conn.pid and conn.pid != current_pid:
+                    try:
+                        p = psutil.Process(conn.pid)
+                        p.terminate()
+                        p.wait(timeout=2.0)
+                    except Exception:
+                        pass
     except Exception:
         pass
 
 def main():
+    # If user provided a prompt in command line, run in CLI mode
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("--server"):
+        import main as cli_runner
+        cli_runner.main()
+        return
+
+    # Ensure port is clean
+    free_port(SERVER_PORT)
     print_banner()
     uvicorn.run("server:app", host=SERVER_HOST, port=SERVER_PORT, reload=False, log_level="warning")
 

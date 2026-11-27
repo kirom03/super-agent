@@ -1,0 +1,18 @@
+{
+  "name": "omni_contextual_dispatcher",
+  "displayName": "Omni Contextual Dispatcher (Karis)",
+  "assigned_bot": "Karis",
+  "author": "Bejo Corp Elite Division",
+  "version": "2.0.0",
+  "category": "communication",
+  "risk": "safe",
+  "description": "Skill pengiriman pesan & email kontekstual universal (bisnis, lamaran kerja, orientasi karyawan, laporan berkas proyek, penawaran kerjasama, follow-up) dengan gerbang persetujuan (Human-in-the-Loop) dan multi-saluran (Gmail API, SMTP, WhatsApp, Telegram).",
+  "tools": [
+    "compose_contextual_message",
+    "send_email_message",
+    "omni_dispatch_message",
+    "prepare_job_application",
+    "compose_employee_onboarding_email",
+    "approve_and_send_pending_application"
+  ]
+}

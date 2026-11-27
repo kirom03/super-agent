@@ -126,6 +126,7 @@ class DAGRenderer {
 
   getCategoryIcon(cat) {
     switch (cat) {
+      case "roadmap": return '<i class="fa-solid fa-map-location-dot text-amber-400"></i>';
       case "internet": return '<i class="fa-solid fa-globe text-cyan-400"></i>';
       case "local_system": return '<i class="fa-solid fa-gauge-high text-emerald-400"></i>';
       case "local_file": return '<i class="fa-solid fa-file-code text-purple-400"></i>';
@@ -168,20 +169,25 @@ class DAGRenderer {
     else if (node.status === "completed") borderClass = "border-emerald-500/40 hover:border-emerald-400";
     else if (node.status === "error") borderClass = "border-rose-500/60";
 
-    el.className = `w-64 glass-panel rounded-xl p-3 border ${borderClass} transition cursor-pointer select-none relative shadow-xl`;
+    const isRoadmap = node.category === "roadmap";
+    const bgClass = isRoadmap
+      ? (node.status === "running" ? "bg-gradient-to-r from-amber-950/70 to-slate-900 border-amber-400/80 shadow-amber-500/20" : (node.status === "completed" ? "bg-gradient-to-r from-emerald-950/50 to-slate-900 border-emerald-500/40" : "bg-slate-950/80 border-slate-800/80 opacity-70"))
+      : "glass-panel";
+
+    el.className = `${isRoadmap ? 'w-72' : 'w-64'} ${bgClass} rounded-xl p-3 border ${borderClass} transition cursor-pointer select-none relative shadow-xl`;
 
     el.innerHTML = `
       <div class="flex items-center justify-between mb-1">
         <div class="flex items-center space-x-2">
           ${this.getCategoryIcon(node.category)}
-          <span class="text-xs font-bold text-white truncate max-w-[140px]">${node.label || node.id}</span>
+          <span class="text-xs font-bold ${isRoadmap ? 'text-amber-300' : 'text-white'} truncate max-w-[160px]">${node.label || node.id}</span>
         </div>
         <div class="flex items-center space-x-1">
           ${node.latency_ms ? `<span class="text-[10px] text-slate-400 font-mono">${node.latency_ms}ms</span>` : ''}
           ${this.getStatusBadge(node.status)}
         </div>
       </div>
-      ${node.detail ? `<p class="text-[11px] text-slate-300 truncate">${node.detail}</p>` : ''}
+      ${node.detail ? `<p class="text-[11px] ${isRoadmap ? 'text-amber-100/90' : 'text-slate-300'} truncate">${node.detail}</p>` : ''}
       ${node.output_preview ? `<p class="text-[10px] text-slate-400 font-mono truncate bg-slate-950/60 p-1 rounded mt-1">${node.output_preview}</p>` : ''}
     `;
 

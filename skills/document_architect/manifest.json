@@ -1,0 +1,14 @@
+{
+  "name": "document_architect",
+  "version": "1.0.0",
+  "displayName": "Executive Document Architect",
+  "description": "Pembuat dokumen profesional (PDF resmi, Word DOCX, proposal bisnis, laporan keuangan, tabel data) dengan layout korporat elegan.",
+  "category": "productivity",
+  "author": "Bejo AI Core",
+  "risk": "low",
+  "permissions": [
+    "filesystem:read",
+    "filesystem:write",
+    "process:execute"
+  ]
+}

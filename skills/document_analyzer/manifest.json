@@ -1,0 +1,13 @@
+{
+  "name": "document_analyzer",
+  "version": "1.0.0",
+  "displayName": "Document & PDF Intelligence",
+  "description": "Ekstraksi data dokumen riset, analisis file CSV/Excel, sintesis paper ilmiah, dan pembuatan ringkasan eksekutif.",
+  "category": "research",
+  "author": "Bejo AI Core",
+  "risk": "low",
+  "permissions": [
+    "filesystem:read",
+    "filesystem:write"
+  ]
+}

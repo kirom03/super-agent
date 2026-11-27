@@ -1,0 +1,19 @@
+HTTP/1.1 200 OK
+Date: Wed, 18 Nov 2026 04:41:39 GMT
+Content-Type: text/html; charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+set-cookie: cookiename=value
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Vary: Accept-Encoding
+X-Cache: HIT from Backend
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=oSEU7hc8S41%2Bgpj10pPmtHx0tdbofL771bK3pqEWQHtLEpP6NV%2FalX7HIBH9VN6XNfLT%2B6%2FWfdOPDLQPbeErYkpjs5C3R5fE6io%2BRUppkYgo9xuS%2B3vc51QQyqbT7l%2F7yhNl"}]}
+cf-cache-status: BYPASS
+Speculation-Rules: "/cdn-cgi/speculation"
+CF-RAY: a5c44dd20a18c626-CGK
+alt-svc: h3=":443"; ma=86400
+

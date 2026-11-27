@@ -1,0 +1,20 @@
+{
+  "name": "bug_bounty_hunter",
+  "displayName": "Bug Bounty Hunter & Deep Vulnerability Auditor",
+  "version": "1.0.0",
+  "author": "Bejo AI Security Division (Hunter & Vera)",
+  "category": "security",
+  "description": "Spesialis audit celah keamanan web mendalam, OWASP Top 10, IDOR, SSRF, SQLi, XSS, Secret hunting, sub-domain recon, CVE analysis, dan penyusunan laporan Bug Bounty standar HackerOne/Bugcrowd.",
+  "tools": [
+    "audit_bug_bounty_deep",
+    "scan_code_bugs",
+    "search_cve_and_threat_intel",
+    "validate_data_security"
+  ],
+  "permissions": [
+    "filesystem:read",
+    "network:read",
+    "process:execute"
+  ],
+  "risk": "medium"
+}

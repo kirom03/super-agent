@@ -1,0 +1,8 @@
+{
+  "name": "Executive Quality Checker (Bos Bejo)",
+  "version": "2.0.0",
+  "author": "Bos Bejo / Bejo Corp HQ",
+  "category": "manager",
+  "description": "Protokol audit eksekutif Bos Bejo sebelum laporan disampaikan ke Abah Kiki (Dewa): verifikasi kelengkapan berkas di folder outputs/, pengecekan zero bug, eliminasi placeholder, dan sertifikasi kelayakan laporan 100%.",
+  "tools": ["bejo_executive_audit"]
+}

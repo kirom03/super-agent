@@ -1,0 +1,26 @@
+HTTP/1.1 200 OK
+Date: Wed, 18 Nov 2026 04:42:46 GMT
+Content-Type: text/html; charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=6oAqQQXBkDCU6ZeHLPv42bn9VUbH7LtpVIQjgBzBKcSO1rQD17q8d%2BmTLX1CZ4226TOxx58RU4RxyEn5agEo%2FG58eWZGzefBuXoKMq0S%2BOesh3f3%2FTMZLz8dnw0yBR6HTsN1"}]}
+Vary: Accept-Encoding
+Expires: Tue, 01 Jan 2000 00:00:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0
+Pragma: no-cache
+Set-Cookie: PHPSESSID=401a15f8ccfbf15ee7c56feb490baa26; path=/; secure
+Set-Cookie: SIAK_SESSION=3ae4c168e1e0185d12e3ec21002df4ea; expires=Fri, 18-Dec-2026 04:42:46 GMT; Max-Age=2592000; path=/; domain=stkippgritulungagung.ac.id
+Set-Cookie: ef7a8a6f5c45cfa68a012449ddf795fd=deleted; expires=Thu, 01-Jan-1970 00:00:01 GMT; Max-Age=0
+set-cookie: cookiename=value
+Last-Modified: Wed, 18 Nov 2026 04:42:46 GMT
+X-Cache: HIT from Backend
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Speculation-Rules: "/cdn-cgi/speculation"
+cf-cache-status: BYPASS
+CF-RAY: a5c44f750bd8d9d5-CGK
+alt-svc: h3=":443"; ma=86400
+

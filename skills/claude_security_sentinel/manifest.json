@@ -1,0 +1,8 @@
+{
+  "name": "Claude Security Sentinel (Vera & Hunter)",
+  "version": "2.1.0",
+  "category": "security",
+  "author": "MrCreate Studio / Anthropic Official",
+  "description": "God-tier cybersecurity, code bug hunter, and source verification skill: Semgrep/TruffleHog/Bandit code auditing, CVE threat intel, official domain cross-checking, scam & phishing detection, and strict zero-watermark enforcement.",
+  "tools": ["validate_data_security", "scan_code_bugs", "search_cve_and_threat_intel"]
+}

@@ -31,16 +31,37 @@ class SkillManager:
                         pass
         return skills
 
-    def get_skill_instructions(self) -> str:
-        """Collects guidelines from all active skills into a prompt addendum."""
+    def get_skill_instructions(self, max_chars_per_skill: int = 500) -> str:
+        """Collects concise, essential guidelines from all active skills into an optimized prompt addendum."""
         instructions = []
-        for folder in self.skills_dir.iterdir():
+        for folder in sorted(self.skills_dir.iterdir()):
             if folder.is_dir():
+                manifest_file = folder / "manifest.json"
                 skill_md = folder / "SKILL.md"
+                bot = ""
+                desc = ""
+                if manifest_file.exists():
+                    try:
+                        with open(manifest_file, "r", encoding="utf-8") as f:
+                            m = json.load(f)
+                            bot = m.get("assigned_bot", "")
+                            desc = m.get("description", "")
+                    except Exception:
+                        pass
+
+                excerpt = ""
                 if skill_md.exists():
                     try:
                         with open(skill_md, "r", encoding="utf-8") as f:
-                            instructions.append(f"### Skill: {folder.name}\n{f.read()}")
+                            lines = [l.strip() for l in f.readlines() if l.strip() and not l.startswith("#")]
+                            excerpt = " ".join(lines[:3])
+                            if len(excerpt) > max_chars_per_skill:
+                                excerpt = excerpt[:max_chars_per_skill] + "..."
                     except Exception:
                         pass
-        return "\n\n".join(instructions)
+
+                tag = f"• **{folder.name}**" + (f" ({bot})" if bot else "")
+                detail = desc or excerpt
+                if detail:
+                    instructions.append(f"{tag}: {detail}")
+        return "\n".join(instructions)

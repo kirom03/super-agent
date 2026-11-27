@@ -1,0 +1,13 @@
+{
+  "name": "tech_stack_auditor",
+  "version": "1.0.0",
+  "displayName": "Tech Stack & Code Auditor",
+  "description": "Riset perbandingan framework teknologi, evaluasi dependensi library, audit performa arsitektur, dan rekomendasi stack.",
+  "category": "engineering",
+  "author": "Bejo AI Core",
+  "risk": "low",
+  "permissions": [
+    "network:http",
+    "filesystem:read"
+  ]
+}

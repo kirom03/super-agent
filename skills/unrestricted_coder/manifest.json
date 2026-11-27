@@ -1,0 +1,15 @@
+{
+  "name": "unrestricted_coder",
+  "version": "1.0.0",
+  "displayName": "Autonomous Full-Stack Programmer",
+  "description": "Pemrograman tanpa batasan buatan. Membangun full-stack apps, scripts automasi, microservices, database, dan bug refactor tanpa placeholder.",
+  "category": "developer",
+  "author": "Bejo AI Core",
+  "risk": "medium",
+  "permissions": [
+    "filesystem:read",
+    "filesystem:write",
+    "process:execute",
+    "network:http"
+  ]
+}

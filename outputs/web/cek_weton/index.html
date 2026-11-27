@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primbon Weton Jawa Luhur - Pawukon, Gandeng Jodoh & Khodam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=UnifrakturMaguntia&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Partikel Kunang-kunang & Mist Jawa -->
+  <div class="mist-overlay"></div>
+  <canvas id="ambientCanvas"></canvas>
+
+  <div class="wrapper">
+    <!-- Header Keraton Jawa -->
+    <header class="keraton-header">
+      <div class="gunungan-icon-wrap" id="gununganInteractive">
+        <!-- SVG Gunungan Wayang Klasik Keraton -->
+        <svg class="gunungan-svg" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd700" />
+              <stop offset="40%" stop-color="#f59e0b" />
+              <stop offset="70%" stop-color="#b45309" />
+              <stop offset="100%" stop-color="#78350f" />
+            </linearGradient>
+            <radialGradient id="auraGlow" cx="50%" cy="60%" r="50%">
+              <stop offset="0%" stop-color="rgba(245, 158, 11, 0.45)" />
+              <stop offset="100%" stop-color="rgba(245, 158, 11, 0)" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="65" r="42" fill="url(#auraGlow)"/>
+          <!-- Siluet Gapura Gunungan Bathara Guru / Kayon -->
+          <path d="M50 8 C46 22, 14 55, 12 85 C10 102, 28 112, 50 114 C72 112, 90 102, 88 85 C86 55, 54 22, 50 8 Z" stroke="url(#goldGrad)" stroke-width="2.2" fill="rgba(20, 14, 8, 0.75)"/>
+          <path d="M50 14 C48 26, 22 55, 20 82 C19 96, 32 105, 50 107 C68 105, 81 96, 80 82 C78 55, 52 26, 50 14 Z" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="2 2" fill="none"/>
+          <!-- Gapura Tengah & Wit-witan (Pohon Hayat) -->
+          <line x1="50" y1="20" x2="50" y2="108" stroke="url(#goldGrad)" stroke-width="1.8"/>
+          <!-- Cabang Kalpataru -->
+          <path d="M50 45 Q36 38 28 50 Q40 50 50 58 Q60 50 72 50 Q64 38 50 45" stroke="url(#goldGrad)" stroke-width="1.2" fill="none"/>
+          <path d="M50 62 Q30 54 24 70 Q38 68 50 76 Q62 68 76 70 Q70 54 50 62" stroke="url(#goldGrad)" stroke-width="1.2" fill="none"/>
+          <path d="M50 80 Q25 76 22 92 Q38 88 50 92 Q62 88 78 92 Q75 76 50 80" stroke="url(#goldGrad)" stroke-width="1.2" fill="none"/>
+          <!-- Gapura Bawah -->
+          <path d="M40 108 L40 92 Q50 86 60 92 L60 108 Z" stroke="url(#goldGrad)" stroke-width="1.4" fill="rgba(245,158,11,0.2)"/>
+        </svg>
+      </div>
+
+      <div class="keraton-ornament-line">
+        <span class="corak">✦ ꦲꦤꦕꦫꦏ ✦</span>
+      </div>
+
+      <h1 class="keraton-title">PRIMBON WETON JAWA</h1>
+      <p class="keraton-subtitle">Pawukon Panca Suda • Petung Salokantara • Khodam Pitutur Luhur</p>
+
+      <div class="jawa-quote">
+        "Urip Iku Urup — Ajining Diri Gumantung Lathi, Ajining Raga Gumantung Busana"
+      </div>
+    </header>
+
+    <!-- Navigasi Tab Bernuansa Keraton Ukiran -->
+    <nav class="keraton-nav">
+      <button class="nav-tab active" data-tab="tab-weton">
+        <span class="tab-accent">꧑</span>
+        <span class="tab-label">1. Weton & Watak Pribadi</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-jodoh">
+        <span class="tab-accent">꧒</span>
+        <span class="tab-label">2. Gandeng Jodoh & Hari Ijab</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-khodam">
+        <span class="tab-accent">꧓</span>
+        <span class="tab-label">3. Khodam Pendamping</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: WETON TUNGGAL -->
+    <main id="tab-weton" class="tab-panel active">
+      <section class="keraton-card form-box">
+        <div class="card-ornament top-left"></div>
+        <div class="card-ornament top-right"></div>
+        <div class="card-ornament btm-left"></div>
+        <div class="card-ornament btm-right"></div>
+
+        <div class="card-header-styled">
+          <h2>ꦥꦼꦠꦸꦁ • Petung Weton Lahir</h2>
+          <p>Masukkan tanggal masehi untuk menyingkap Pasaran, Sadwara, Hastawara, dan Watak Salokantara.</p>
+        </div>
+
+        <div class="form-group-keraton">
+          <label for="singleDob">Tanggal Lahir Masehi:</label>
+          <div class="input-glow-wrapper">
+            <input type="date" id="singleDob" class="keraton-input" required>
+          </div>
+        </div>
+
+        <button id="btnCekWeton" class="btn-keraton">
+          <span class="btn-corak">☸</span>
+          <span>Singkap Weton & Primbon</span>
+          <span class="btn-corak">☸</span>
+        </button>
+      </section>
+
+      <!-- Hasil Weton -->
+      <section class="keraton-card result-box" id="resWeton" style="display:none;">
+        <div class="card-ornament top-left"></div>
+        <div class="card-ornament top-right"></div>
+        <div class="card-ornament btm-left"></div>
+        <div class="card-ornament btm-right"></div>
+
+        <div class="weton-hero">
+          <div class="hanacaraka-badge" id="aksaraJawa">ꦮꦼꦠꦺꦴꦤ꧀</div>
+          <div class="hero-label">Weton Panjenengan</div>
+          <div class="hero-weton-name" id="wetonFullName">-</div>
+          <div class="hero-badges-row">
+            <span class="k-badge gold" id="neptuBadge">Total Neptu: -</span>
+            <span class="k-badge bronze" id="siklusBadge">Panca Suda: -</span>
+          </div>
+        </div>
+
+        <!-- 3 Piringan Angka Mistis / Metric Ring -->
+        <div class="cakra-grid">
+          <div class="cakra-item">
+            <div class="cakra-ring">
+              <span class="cakra-num" id="infoHariVal">-</span>
+            </div>
+            <div class="cakra-label">Hari Masehi</div>
+            <div class="cakra-sub" id="infoHari">-</div>
+          </div>
+
+          <div class="cakra-center-divider">
+            <span>+</span>
+          </div>
+
+          <div class="cakra-item">
+            <div class="cakra-ring ring-gold">
+              <span class="cakra-num" id="infoPasaranVal">-</span>
+            </div>
+            <div class="cakra-label">Pasaran Jawa</div>
+            <div class="cakra-sub" id="infoPasaran">-</div>
+          </div>
+
+          <div class="cakra-center-divider">
+            <span>=</span>
+          </div>
+
+          <div class="cakra-item">
+            <div class="cakra-ring ring-grand">
+              <span class="cakra-num" id="infoBobot">-</span>
+            </div>
+            <div class="cakra-label">Bobot Neptu</div>
+            <div class="cakra-sub" id="infoKategoriNeptu">Pancaresik</div>
+          </div>
+        </div>
+
+        <!-- Makna Karakter Watak & Nasihat Bijak -->
+        <div class="pitutur-box">
+          <div class="pitutur-title-row">
+            <span class="keris-icon">🗡️</span>
+            <h3 id="watakTitle">Watak & Lakuning Primbon</h3>
+          </div>
+          <p class="pitutur-text" id="watakDesc">-</p>
+          <div class="pitutur-divider">✦ ꦲꦪꦸ ꦫꦲꦪꦸ ✦</div>
+          <div class="pitutur-sub-grid">
+            <div class="sub-pitutur">
+              <strong>Kekuatan Batin:</strong>
+              <span id="watakKelebihan">-</span>
+            </div>
+            <div class="sub-pitutur">
+              <strong>Pangeling-eling (Nasihat):</strong>
+              <span id="watakNasihat">-</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: GANDENG JODOH & REKOMENDASI TANGGAL -->
+    <main id="tab-jodoh" class="tab-panel">
+      <section class="keraton-card form-box">
+        <div class="card-ornament top-left"></div>
+        <div class="card-ornament top-right"></div>
+        <div class="card-ornament btm-left"></div>
+        <div class="card-ornament btm-right"></div>
+
+        <div class="card-header-styled">
+          <h2>ꦗꦺꦴꦝꦺꦴ • Gandeng Pasangan & Hari Baik</h2>
+          <p>Petung keselarasan jodoh sistem Siklus 8 (Pegat, Ratu, Jodoh, Topo, Tinari, Padu, Sujanan, Pesthi).</p>
+        </div>
+
+        <div class="jodoh-input-grid">
+          <div class="form-group-keraton">
+            <label for="jodohDob1">Pria / Calon Pertama:</label>
+            <div class="input-glow-wrapper">
+              <input type="date" id="jodohDob1" class="keraton-input" required>
+            </div>
+          </div>
+
+          <div class="form-group-keraton">
+            <label for="jodohDob2">Wanita / Calon Kedua:</label>
+            <div class="input-glow-wrapper">
+              <input type="date" id="jodohDob2" class="keraton-input" required>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnCekJodoh" class="btn-keraton">
+          <span class="btn-corak">☸</span>
+          <span>Gandengkan Weton & Petung Hari</span>
+          <span class="btn-corak">☸</span>
+        </button>
+      </section>
+
+      <!-- Hasil Gandeng Jodoh -->
+      <section class="keraton-card result-box" id="resJodoh" style="display:none;">
+        <div class="card-ornament top-left"></div>
+        <div class="card-ornament top-right"></div>
+        <div class="card-ornament btm-left"></div>
+        <div class="card-ornament btm-right"></div>
+
+        <div class="jodoh-comparison-banner">
+          <div class="jodoh-person-box">
+            <div class="person-tag">Mempelai I</div>
+            <div class="person-weton" id="jodohWeton1">-</div>
+            <div class="person-neptu" id="jodohNeptu1">Neptu: -</div>
+          </div>
+
+          <div class="jodoh-middle-ring">
+            <div class="jodoh-total-circle" id="jodohTotalCircle">-</div>
+            <span class="total-label">Gunggung Neptu</span>
+          </div>
+
+          <div class="jodoh-person-box">
+            <div class="person-tag">Mempelai II</div>
+            <div class="person-weton" id="jodohWeton2">-</div>
+            <div class="person-neptu" id="jodohNeptu2">Neptu: -</div>
+          </div>
+        </div>
+
+        <div id="statusJodohCard" class="status-jodoh-keraton">
+          <div class="corak-status-top">ꦥꦱꦔꦤ꧀</div>
+          <div class="status-title" id="jodohKategori">-</div>
+          <div class="status-makna-angka" id="jodohMaknaAngka">-</div>
+          <p class="status-penjelasan" id="jodohPenjelasan">-</p>
+          <div class="solusi-adat" id="jodohSolusi" style="display:none;">
+            <strong>Panangkal Adat / Nasihat Sesepuh:</strong>
+            <span id="jodohSolusiText">-</span>
+          </div>
+        </div>
+
+        <!-- Rekomendasi Hari Akad / Hajatan -->
+        <div class="hari-baik-section">
+          <div class="hb-title-row">
+            <span class="corak-star">✦</span>
+            <h3>Daftar Weton Hari Baik Pernikahan (Petung Salokantara)</h3>
+            <span class="corak-star">✦</span>
+          </div>
+          <p class="hb-desc">Dihitung otomatis 30 hari ke depan berdasarkan keselarasan neptu kedua mempelai, jatuh pada siklus <em>Sri / Rejeki / Gedhong</em> tanpa tertimpa wuku naas.</p>
+
+          <div class="good-dates-list" id="daftarHariBaik">
+            <!-- Disuntikkan lewat JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: KHODAM PENDAMPING JAWA -->
+    <main id="tab-khodam" class="tab-panel">
+      <section class="keraton-card form-box">
+        <div class="card-ornament top-left"></div>
+        <div class="card-ornament top-right"></div>
+        <div class="card-ornament btm-left"></div>
+        <div class="card-ornament btm-right"></div>
+
+        <div class="card-header-styled">
+          <h2>ꦏ꦳ꦺꦴꦢꦩ꧀ • Tabir Khodam Leluhur Jawa</h2>
+          <p>Membuka rahasia entitas energi penjaga pusaka & leluhur nusantara berdasarkan pasaran kelahiran deterministik murni.</p>
+        </div>
+
+        <div class="form-group-keraton">
+          <label for="khodamDob">Tanggal Lahir Panjenengan:</label>
+          <div class="input-glow-wrapper">
+            <input type="date" id="khodamDob" class="keraton-input" required>
+          </div>
+        </div>
+
+        <button id="btnCekKhodam" class="btn-keraton btn-mystic">
+          <span class="btn-corak">🕯️</span>
+          <span>Buka Tabir Khodam Jawa</span>
+          <span class="btn-corak">🕯️</span>
+        </button>
+      </section>
+
+      <!-- Hasil Khodam -->
+      <section class="keraton-card result-box" id="resKhodam" style="display:none;">
+        <div class="card-ornament top-left"></div>
+        <div class="card-ornament top-right"></div>
+        <div class="card-ornament btm-left"></div>
+        <div class="card-ornament btm-right"></div>
+
+        <div class="khodam-mystic-frame">
+          <div class="khodam-aura-pulse"></div>
+          <div class="khodam-tag-ornate">ꦌꦤ꧀ꦠꦶꦠꦱ꧀ • Entitas Gaib Pelindung</div>
+          <div class="khodam-name-big" id="khodamNama">-</div>
+
+          <div class="khodam-meta-pills">
+            <span class="pill-keraton" id="khodamElemen">Elemen: -</span>
+            <span class="pill-keraton" id="khodamSifat">Sifat: -</span>
+            <span class="pill-keraton" id="khodamWujud">Wujud: Gaib</span>
+          </div>
+
+          <div class="khodam-body-desc">
+            <p id="khodamKeterangan">-</p>
+          </div>
+
+          <div class="khodam-wejangan">
+            <strong>Pitutur Luhur Khodam:</strong>
+            <p id="khodamWejangan">"Tetep eling lan waspada, aja kumalungkung marang pepadhane titah."</p>
+          </div>
+        </div>
+
+        <div class="khodam-footnote">
+          *Perhitungan deterministik murni: input tanggal yang sama akan selalu menghasilkan khodam identik dan tak berubah-ubah.
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Nuansa Jawa -->
+    <footer class="keraton-footer">
+      <div class="footer-batik-motif">✦ ꦩꦸꦒꦶꦫꦲꦪꦸꦱꦒꦸꦁꦢꦸꦩꦢꦶ ✦</div>
+      <p>Kalkulator Primbon Salokantara & Weton Nusantara</p>
+      <small>Mugi Rahayu Sagung Dumadi • Diberdayakan oleh Bejo Primbon Digital</small>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

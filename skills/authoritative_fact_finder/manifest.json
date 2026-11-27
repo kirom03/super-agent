@@ -1,0 +1,13 @@
+{
+  "name": "authoritative_fact_finder",
+  "version": "1.0.0",
+  "displayName": "Authoritative Fact Finder & Verifier",
+  "description": "Pelacak sumber informasi primer yang 100% akurat. Memfilter hoaks, memeriksa portal pemerintah resmi (.go.id/.gov), jurnal akademik, dan DOI.",
+  "category": "research",
+  "author": "Bejo AI Core",
+  "risk": "low",
+  "permissions": [
+    "network:http",
+    "filesystem:read"
+  ]
+}

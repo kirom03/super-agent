@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Date: Wed, 18 Nov 2026 04:40:16 GMT
+Server: Apache/2.4.71 (Unix) OpenSSL/1.0.2k-fips
+X-Powered-By: PHP/8.2.30
+Expires: Tue, 01 Jan 2000 00:00:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0
+Pragma: no-cache
+Last-Modified: Wed, 18 Nov 2026 04:40:16 GMT
+Transfer-Encoding: chunked
+Content-Type: text/html; charset=UTF-8
+

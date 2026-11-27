@@ -1,0 +1,8 @@
+{
+  "name": "Automated Job Hunter & Career Dispatcher (Karis)",
+  "version": "1.5.0",
+  "category": "career",
+  "author": "Bejo Corp Elite Division",
+  "description": "God-tier job application automation skill: ATS-compliant CV formatting, persuasive customized cover letters in Indonesian & English, HRD email dispatching, and application tracking for Muhammad Kirom.",
+  "tools": ["prepare_job_application", "send_job_application_email", "validate_data_security", "create_pdf_document"]
+}

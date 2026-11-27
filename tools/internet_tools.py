@@ -7,40 +7,127 @@ import webbrowser
 from bs4 import BeautifulSoup
 from core.config import SANDBOX_DIR
 
-def search_web(query: str, max_results: int = 5) -> str:
-    """Performs a live web search using DuckDuckGo/DDGS and returns top results with summaries."""
+def _search_bing(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+    """Searches Bing directly without API keys (reliable in Indonesia / unblocked)."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"
+    }
+    with httpx.Client(timeout=8.0, follow_redirects=True, headers=headers) as client:
+        resp = client.get(f"https://www.bing.com/search?q={query}")
+        if resp.status_code != 200:
+            return []
+        soup = BeautifulSoup(resp.text, "html.parser")
+        items = []
+        for li in soup.find_all("li", class_="b_algo"):
+            h2 = li.find("h2")
+            p = li.find("p")
+            if h2 and h2.find("a"):
+                a = h2.find("a")
+                title = a.get_text(strip=True)
+                url = a.get("href", "")
+                snippet = p.get_text(strip=True) if p else ""
+                if title and url:
+                    items.append({"title": title, "url": url, "snippet": snippet})
+            if len(items) >= max_results:
+                break
+        return items
+
+def _search_ddg(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+    """Searches DuckDuckGo / DDGS."""
     try:
+        from ddgs import DDGS
+    except ImportError:
         try:
-            from ddgs import DDGS
-        except ImportError:
             from duckduckgo_search import DDGS
+        except ImportError:
+            return []
 
+    results = []
+    with DDGS() as ddgs:
+        for r in ddgs.text(query, max_results=max_results):
+            results.append({
+                "title": r.get("title", ""),
+                "url": r.get("href") or r.get("link", ""),
+                "snippet": r.get("body") or r.get("snippet", "")
+            })
+    return results
+
+def _search_wikipedia(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+    """Searches Wikipedia OpenSearch API as an informative knowledge fallback."""
+    try:
+        headers = {"User-Agent": "SuperAgent/1.0 (internal@local)"}
+        with httpx.Client(timeout=6.0, headers=headers) as client:
+            resp = client.get(f"https://id.wikipedia.org/w/api.php?action=opensearch&search={query}&limit={max_results}&format=json")
+            if resp.status_code == 200:
+                data = resp.json()
+                titles = data[1] if len(data) > 1 else []
+                snippets = data[2] if len(data) > 2 else []
+                urls = data[3] if len(data) > 3 else []
+                items = []
+                for i in range(len(titles)):
+                    items.append({
+                        "title": titles[i],
+                        "url": urls[i] if i < len(urls) else "",
+                        "snippet": snippets[i] if i < len(snippets) else ""
+                    })
+                return items
+    except Exception:
+        pass
+    return []
+
+def search_web(query: str, max_results: int = 5) -> str:
+    """Performs a live web search using multi-engine fallbacks (Bing, DuckDuckGo, Wikipedia)."""
+    results = []
+    engine_used = "Bing"
+
+    # 1. Try Bing Search (Fast, universally accessible in Indonesia)
+    try:
+        results = _search_bing(query, max_results=max_results)
+    except Exception:
         results = []
-        with DDGS() as ddgs:
-            for r in ddgs.text(query, max_results=max_results):
-                results.append({
-                    "title": r.get("title", ""),
-                    "url": r.get("href") or r.get("link", ""),
-                    "snippet": r.get("body") or r.get("snippet", "")
-                })
 
-        if not results:
-            return json.dumps({"status": "no_results", "query": query, "message": "Pencarian tidak menemukan hasil."})
+    # 2. Fallback to DuckDuckGo if Bing returned nothing
+    if not results:
+        try:
+            results = _search_ddg(query, max_results=max_results)
+            engine_used = "DuckDuckGo"
+        except Exception:
+            results = []
 
+    # 3. Fallback to Wikipedia OpenSearch
+    if not results:
+        try:
+            results = _search_wikipedia(query, max_results=max_results)
+            engine_used = "Wikipedia"
+        except Exception:
+            results = []
+
+    if not results:
         return json.dumps({
-            "status": "success",
+            "status": "no_results",
             "query": query,
-            "count": len(results),
-            "results": results
-        }, indent=2, ensure_ascii=False)
-    except Exception as e:
-        return json.dumps({"status": "error", "query": query, "error": str(e)})
+            "message": "Pencarian di internet tidak menemukan hasil yang relevan."
+        })
+
+    return json.dumps({
+        "status": "success",
+        "engine": engine_used,
+        "query": query,
+        "count": len(results),
+        "results": results
+    }, indent=2, ensure_ascii=False)
 
 def fetch_web_page(url: str, max_chars: int = 6000) -> str:
     """Fetches a webpage, cleans the HTML, and returns the readable text content and title."""
     try:
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 SuperAgent/2.0 (contact: admin@local.test)",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Sec-Ch-Ua": '"Not-A.Brand";v="99", "Chromium";v="124"',
+            "Sec-Ch-Ua-Mobile": "?0",
+            "Sec-Ch-Ua-Platform": '"Windows"'
         }
         with httpx.Client(timeout=15.0, follow_redirects=True, headers=headers) as client:
             resp = client.get(url)

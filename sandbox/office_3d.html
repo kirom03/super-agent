@@ -3,25 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jetschool AI Virtual Office 3D - Super Agent Visualizer</title>
-  <!-- Three.js CDN -->
+  <title>Jetschool AI Hologram Commander - 3D Character Task Visualizer</title>
+  
+  <!-- Three.js & OrbitControls -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- OrbitControls -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <!-- FontAwesome -->
+  
+  <!-- FontAwesome & Google Fonts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg-dark: #030712;
+      --cyan-neon: #00f2fe;
+      --cyan-glow: rgba(0, 242, 254, 0.4);
+      --indigo-neon: #6366f1;
+      --emerald-neon: #10b981;
+      --purple-neon: #a855f7;
+      --rose-neon: #f43f5e;
+      --amber-neon: #f59e0b;
+      --glass-bg: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.12);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       user-select: none;
     }
+
     body {
-      background-color: #050814;
+      background-color: var(--bg-dark);
       color: #f1f5f9;
       font-family: 'Plus Jakarta Sans', sans-serif;
       overflow: hidden;
@@ -38,7 +52,27 @@
       z-index: 1;
     }
 
-    /* TOP GLASS HUD */
+    /* Holographic Scanline Overlay */
+    .scanlines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 242, 254, 0.02) 50%,
+        rgba(0, 242, 254, 0.02)
+      );
+      background-size: 100% 4px;
+      opacity: 0.8;
+    }
+
+    /* TOP HUD BAR */
     .top-bar {
       position: absolute;
       top: 16px;
@@ -50,120 +84,272 @@
       align-items: center;
       pointer-events: none;
     }
+
     .hud-chip {
-      background: rgba(15, 23, 42, 0.75);
+      background: var(--glass-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--glass-border);
       border-radius: 16px;
       padding: 10px 18px;
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
       pointer-events: auto;
       display: flex;
       align-items: center;
       gap: 12px;
     }
+
     .hud-title {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+      background: linear-gradient(135deg, var(--cyan-neon) 0%, #818cf8 50%, #c084fc 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+
     .hud-sub {
       font-size: 11px;
       color: #94a3b8;
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* FLOOR SELECTOR CONTROLS (LEFT ELEVATOR) */
-    .elevator-dock {
+    /* LEFT: TASK INDICATOR & DIRECTOR PANEL */
+    .task-director-panel {
       position: absolute;
+      top: 80px;
       left: 20px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(16px);
-      padding: 14px 10px;
+      width: 360px;
+      max-height: calc(100vh - 120px);
+      background: rgba(11, 19, 38, 0.82);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 242, 254, 0.25);
       border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    }
-    .elevator-dock .label {
-      font-size: 9px;
-      font-family: 'JetBrains Mono', monospace;
-      color: #64748b;
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 2px;
-    }
-    .floor-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #94a3b8;
-      font-weight: 700;
-      font-size: 13px;
+      padding: 16px;
+      z-index: 10;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 242, 254, 0.1);
       display: flex;
       flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title i {
+      color: var(--cyan-neon);
+      animation: pulse 2s infinite;
+    }
+
+    .panel-badge {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: rgba(0, 242, 254, 0.15);
+      color: var(--cyan-neon);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+    }
+
+    .task-filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      font-size: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(0, 242, 254, 0.2);
+      color: #fff;
+      border-color: var(--cyan-neon);
+    }
+
+    /* TASK LIST SCROLLABLE */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: calc(100vh - 280px);
+      padding-right: 4px;
+    }
+
+    .task-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .task-list::-webkit-scrollbar-thumb {
+      background: rgba(0, 242, 254, 0.3);
+      border-radius: 4px;
+    }
+
+    .task-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--card-color, var(--cyan-neon));
+      opacity: 0.6;
+    }
+
+    .task-card:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: var(--card-color, var(--cyan-neon));
+      transform: translateX(4px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .task-card.active {
+      background: rgba(2, 132, 199, 0.15);
+      border-color: var(--cyan-neon);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+    }
+
+    .task-card.completed {
+      opacity: 0.6;
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .custom-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .floor-btn span {
-      font-size: 8px;
-      font-weight: 600;
-      opacity: 0.7;
-    }
-    .floor-btn:hover {
-      background: rgba(56, 189, 248, 0.2);
-      color: #38bdf8;
-      border-color: rgba(56, 189, 248, 0.4);
-      transform: scale(1.05);
-    }
-    .floor-btn.active {
-      background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
-      color: #ffffff;
-      border-color: #38bdf8;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
-      transform: scale(1.08);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.2s;
+      background: rgba(0, 0, 0, 0.3);
     }
 
-    /* RIGHT AGENT LIVE DRAWER / MODAL */
+    .custom-checkbox:hover {
+      border-color: var(--cyan-neon);
+      transform: scale(1.1);
+    }
+
+    .task-card.completed .custom-checkbox {
+      background: var(--emerald-neon);
+      border-color: var(--emerald-neon);
+      color: #fff;
+    }
+
+    .task-info {
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748b;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* RIGHT: HOLOGRAM AVATAR INSPECTOR HUD */
     .agent-card {
       position: absolute;
       right: 20px;
       top: 80px;
-      width: 320px;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      width: 350px;
+      background: rgba(11, 19, 38, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(0, 242, 254, 0.35);
       border-radius: 20px;
-      padding: 18px;
+      padding: 20px;
       z-index: 10;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(56, 189, 248, 0.15);
-      transition: all 0.3s ease;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(0, 242, 254, 0.2);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
       display: none;
     }
+
     .agent-card.visible {
       display: block;
-      animation: slideInRight 0.3s ease forwards;
+      animation: slideInHolo 0.4s ease forwards;
     }
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(20px); }
-      to { opacity: 1; transform: translateX(0); }
+
+    @keyframes slideInHolo {
+      from { opacity: 0; transform: translateX(30px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
+
     .agent-header {
       display: flex;
       align-items: center;
@@ -171,28 +357,53 @@
       margin-bottom: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
     }
-    .agent-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+
+    .agent-avatar-wrap {
+      position: relative;
+    }
+
+    .agent-avatar-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 20px;
       color: #fff;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
     }
+
+    .agent-halo {
+      position: absolute;
+      inset: -4px;
+      border-radius: 18px;
+      border: 1px dashed var(--cyan-neon);
+      animation: spin 10s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
     .agent-name {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       color: #f8fafc;
+      letter-spacing: 0.3px;
     }
+
     .agent-role {
-      font-size: 11px;
-      color: #38bdf8;
+      font-size: 10px;
+      color: var(--cyan-neon);
       font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
+
     .agent-status-badge {
       display: inline-flex;
       align-items: center;
@@ -201,11 +412,12 @@
       border: 1px solid rgba(16, 185, 129, 0.3);
       color: #34d399;
       font-size: 10px;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 9999px;
       font-weight: 600;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
+
     .agent-status-dot {
       width: 6px;
       height: 6px;
@@ -214,17 +426,20 @@
       box-shadow: 0 0 8px #10b981;
       animation: pulse 1.5s infinite;
     }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.4; transform: scale(0.85); }
     }
+
     .agent-task-box {
-      background: rgba(2, 6, 23, 0.6);
+      background: rgba(3, 7, 18, 0.7);
       border-radius: 12px;
       padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       margin-bottom: 12px;
     }
+
     .task-label {
       font-size: 10px;
       color: #64748b;
@@ -232,22 +447,55 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
     }
+
     .task-text {
       font-size: 12px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       line-height: 1.45;
     }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan-neon), var(--indigo-neon));
+      border-radius: 9999px;
+      transition: width 0.4s ease;
+    }
+
+    .agent-metrics-box {
+      background: rgba(3, 7, 18, 0.5);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 14px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
     .agent-actions {
       display: flex;
       gap: 8px;
     }
+
     .agent-btn {
       flex: 1;
-      padding: 8px;
+      padding: 9px;
       border-radius: 10px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       border: none;
       transition: all 0.2s;
@@ -256,324 +504,350 @@
       justify-content: center;
       gap: 6px;
     }
+
     .agent-btn.primary {
-      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
       color: #fff;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
     }
     .agent-btn.primary:hover {
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+      transform: translateY(-1px);
     }
+
     .agent-btn.secondary {
-      background: rgba(51, 65, 85, 0.5);
+      background: rgba(51, 65, 85, 0.6);
       color: #cbd5e1;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .agent-btn.secondary:hover {
-      background: rgba(51, 65, 85, 0.8);
+      background: rgba(51, 65, 85, 0.9);
       color: #fff;
     }
 
-    /* BOTTOM NAV / CONTROLS HINT */
+    /* BOTTOM HINT HUD */
     .bottom-hint {
       position: absolute;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
       border-radius: 9999px;
-      padding: 8px 18px;
+      padding: 8px 22px;
       display: flex;
       align-items: center;
       gap: 16px;
       font-size: 11px;
       color: #94a3b8;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
+
     .bottom-hint kbd {
       background: rgba(51, 65, 85, 0.6);
-      padding: 2px 6px;
-      border-radius: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
       font-family: 'JetBrains Mono', monospace;
       color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       font-size: 10px;
     }
 
-    /* FLOATING LABEL IN 3D WORLD */
+    /* 3D FLOATING WORLD TAG */
     .agent-tag {
       position: absolute;
       transform: translate(-50%, -100%);
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(11, 19, 38, 0.85);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #e2e8f0;
-      padding: 4px 10px;
-      border-radius: 8px;
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 10px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       pointer-events: none;
       white-space: nowrap;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: opacity 0.2s;
+      transition: all 0.2s;
       z-index: 5;
     }
-    .agent-tag::after {
-      content: '';
-      position: absolute;
-      bottom: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 5px 5px 0;
-      border-style: solid;
-      border-color: rgba(56, 189, 248, 0.4) transparent transparent;
+
+    .agent-tag.active-tag {
+      border-color: var(--cyan-neon);
+      background: rgba(2, 132, 199, 0.85);
+      box-shadow: 0 0 15px var(--cyan-neon);
+      transform: translate(-50%, -115%) scale(1.1);
     }
   </style>
 </head>
 <body>
 
-  <!-- 3D WebGL Canvas Container -->
+  <!-- 3D Canvas -->
   <div id="webgl-canvas"></div>
+  <div class="scanlines"></div>
+  <div id="labelsContainer"></div>
 
-  <!-- TOP HEADER HUD -->
+  <!-- TOP BAR -->
   <div class="top-bar">
     <div class="hud-chip">
-      <div style="width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #0284c7, #818cf8); display: flex; align-items: center; justify-content: center;">
-        <i class="fa-solid fa-building text-white" style="font-size: 13px;"></i>
+      <div style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #00f2fe, #4f46e5); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0,242,254,0.5);">
+        <i class="fa-solid fa-cube text-white" style="font-size: 14px;"></i>
       </div>
       <div>
-        <div class="hud-title">Jetschool Virtual Office 3D</div>
-        <div class="hud-sub"><span id="activeFloorName">Lantai 2: Jetschool Academy</span> • 0 Human Operations</div>
+        <div class="hud-title">
+          <span>Hologram Character Visualizer</span>
+          <span style="font-size: 9px; padding: 2px 6px; border-radius: 4px; background: rgba(0,242,254,0.2); border: 1px solid var(--cyan-neon);">AI DICTATOR MODE</span>
+        </div>
+        <div class="hud-sub">Interactive Task Switcher & 3D Character Guidance</div>
       </div>
     </div>
 
     <div class="hud-chip">
       <div style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981;"></div>
-      <div class="hud-sub" style="color: #cbd5e1;"><strong style="color: #38bdf8;">6 AI Agents</strong> Online 24/7</div>
-      <button onclick="toggleAutoRotate()" id="btnAutoRotate" style="background: rgba(51, 65, 85, 0.6); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; padding: 4px 8px; border-radius: 8px; font-size: 10px; cursor: pointer; margin-left: 6px;">
+      <div class="hud-sub" style="color: #cbd5e1;"><strong id="activeTasksCount" style="color: var(--cyan-neon);">5 Tugas Aktif</strong> • 6 Avatar Hologram</div>
+      <button onclick="toggleAutoRotate()" id="btnAutoRotate" style="background: rgba(51, 65, 85, 0.6); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; padding: 5px 10px; border-radius: 8px; font-size: 10px; cursor: pointer; margin-left: 6px;">
         <i class="fa-solid fa-arrows-rotate"></i> Auto-Cam
+      </button>
+      <button onclick="resetCameraView()" style="background: rgba(51, 65, 85, 0.6); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; padding: 5px 10px; border-radius: 8px; font-size: 10px; cursor: pointer;">
+        <i class="fa-solid fa-expand"></i> Overview
       </button>
     </div>
   </div>
 
-  <!-- ELEVATOR DOCK (FLOOR SELECTION) -->
-  <div class="elevator-dock">
-    <div class="label">Lift</div>
-    <button class="floor-btn" onclick="goToFloor(4)" id="floorBtn4">
-      R
-      <span>Roof</span>
-    </button>
-    <button class="floor-btn" onclick="goToFloor(3)" id="floorBtn3">
-      3F
-      <span>Tech</span>
-    </button>
-    <button class="floor-btn active" onclick="goToFloor(2)" id="floorBtn2">
-      2F
-      <span>Team</span>
-    </button>
-    <button class="floor-btn" onclick="goToFloor(1)" id="floorBtn1">
-      1F
-      <span>Lobby</span>
-    </button>
+  <!-- LEFT: TASK INDICATOR & AVATAR DIRECTOR DOCK -->
+  <div class="task-director-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Indikator Tugas Agen</span>
+      </div>
+      <div class="panel-badge" id="completionRate">0/6 SELESAI</div>
+    </div>
+
+    <div class="task-filter-bar">
+      <button class="filter-btn active" onclick="filterTasks('all', this)">Semua (6)</button>
+      <button class="filter-btn" onclick="filterTasks('pending', this)">Belum Selesai</button>
+      <button class="filter-btn" onclick="filterTasks('completed', this)">Selesai</button>
+    </div>
+
+    <!-- Scrollable Task List -->
+    <div class="task-list" id="taskListContainer">
+      <!-- Generated via JS -->
+    </div>
+
+    <div style="font-size: 10px; color: #64748b; font-family: 'JetBrains Mono', monospace; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px;">
+      💡 <strong style="color: var(--cyan-neon);">Klik kartu tugas</strong> untuk glide ke avatar!
+    </div>
   </div>
 
-  <!-- AGENT POPUP INSPECTOR DRAWER -->
+  <!-- RIGHT: HOLOGRAM AVATAR INSPECTOR DRAWER -->
   <div class="agent-card" id="agentCard">
     <div class="agent-header">
-      <div class="agent-avatar" id="agentAvatar" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">
-        <i class="fa-solid fa-headset" id="agentIcon"></i>
+      <div class="agent-avatar-wrap">
+        <div class="agent-halo"></div>
+        <div class="agent-avatar-icon" id="agentAvatar" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">
+          <i class="fa-solid fa-headset" id="agentIcon"></i>
+        </div>
       </div>
-      <div>
-        <div class="agent-name" id="agentName">Customer Support AI</div>
-        <div class="agent-role" id="agentRole">AGENT #01 • TIER-1 CS</div>
+      <div style="flex: 1;">
+        <div class="agent-name" id="agentName">Aria</div>
+        <div class="agent-role" id="agentRole">CUSTOMER RELATIONS & TICKETING</div>
       </div>
-      <button onclick="closeAgentCard()" style="background: transparent; border: none; color: #64748b; font-size: 16px; margin-left: auto; cursor: pointer;">
+      <button onclick="closeAgentCard()" style="background: transparent; border: none; color: #64748b; font-size: 18px; cursor: pointer; padding: 4px;">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
     <div class="agent-status-badge">
       <span class="agent-status-dot"></span>
-      <span id="agentStatus">Status: Sedang Membalas Chat (Aktif)</span>
+      <span id="agentStatus">Sedang Menjalankan Perintah</span>
     </div>
 
     <div class="agent-task-box">
-      <div class="task-label">Aktivitas Real-Time:</div>
+      <div class="task-label">
+        <span>Tugas Terfokus:</span>
+        <span id="agentProgressPercent" style="color: var(--cyan-neon);">75%</span>
+      </div>
       <div class="task-text" id="agentTask">
-        Merespons pertanyaan calon murid seputar kelas Zero Human Company via WhatsApp & Website dalam < 3 detik.
+        Menangani pendaftaran kursus dan pertanyaan teknis WhatsApp otomatis.
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="agentProgressBar" style="width: 75%;"></div>
       </div>
     </div>
 
-    <div class="agent-task-box" style="margin-bottom: 16px;">
-      <div class="task-label">Output & Metrik:</div>
-      <div class="task-text" id="agentMetric" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #38bdf8;">
-        • 142 Tiket terselesaikan hari ini<br>
-        • Tingkat kepuasan: 98.4%<br>
-        • Integrasi: WhatsApp, Discord, CRM
-      </div>
+    <div class="agent-metrics-box" id="agentMetric">
+      ⚡ 214 Chat terjawab hari ini<br>
+      ⏱️ Response time: 1.8 detik<br>
+      🎯 Auto-Resolution: 99.1%
     </div>
 
     <div class="agent-actions">
-      <button class="agent-btn primary" onclick="interactWithAgent()">
-        <i class="fa-solid fa-terminal"></i> Buka Prompt AI
+      <button class="agent-btn primary" onclick="toggleTaskCompletion()">
+        <i class="fa-solid fa-check"></i> <span id="btnToggleLabel">Tandai Selesai</span>
       </button>
-      <button class="agent-btn secondary" onclick="focusOnAgent()">
-        <i class="fa-solid fa-crosshairs"></i> Zoom In
+      <button class="agent-btn secondary" onclick="nextAvatarTask()">
+        <i class="fa-solid fa-forward-step"></i> Tugas Berikutnya
       </button>
     </div>
   </div>
 
-  <!-- FLOATING 3D DOM LABELS CONTAINER -->
-  <div id="labels-container"></div>
-
   <!-- BOTTOM HINT -->
   <div class="bottom-hint">
-    <span><kbd>Klik + Tarik</kbd> Putar Sudut 3D</span>
-    <span><kbd>Scroll</kbd> Zoom In / Out</span>
-    <span><kbd>Klik Karakter</kbd> Inspeksi Karyawan AI</span>
+    <span><kbd>Klik Tugas / Checkbox</kbd> Kamera otomatis glide ke avatar pemilik tugas</span>
+    <span><kbd>Klik Avatar 3D</kbd> Buka kartu hologram</span>
+    <span><kbd>Drag / Scroll</kbd> Orbit & Zoom 3D</span>
   </div>
 
+  <!-- AUDIO SYNTHESIZER (Sci-Fi Hologram Audio Feedback) -->
   <script>
-    // --- DATA DEFINITION: 4 FLOORS & 6 AI AGENTS ---
-    const FLOOR_DATA = {
-      1: {
-        name: "Lantai 1: Lobby & Lounge",
-        height: 0,
-        desc: "Resepsionis virtual, lounge tamu, dan showcase portofolio Jetschool.",
-        cameraPos: { x: 0, y: 12, z: 24 },
-        targetPos: { x: 0, y: 1, z: 0 }
-      },
-      2: {
-        name: "Lantai 2: Jetschool Academy (Zero Human Company)",
-        height: 10,
-        desc: "Markas 6 Karyawan AI yang menjalankan operasional bisnis 24 jam nonstop.",
-        cameraPos: { x: 0, y: 22, z: 24 },
-        targetPos: { x: 0, y: 11, z: 0 }
-      },
-      3: {
-        name: "Lantai 3: Tech Lab & Autonomous Dev Studio",
-        height: 20,
-        desc: "Studio pengembangan website interaktif 3D, integrasi LLM, dan cloud automation.",
-        cameraPos: { x: 0, y: 32, z: 24 },
-        targetPos: { x: 0, y: 21, z: 0 }
-      },
-      4: {
-        name: "Lantai 4: Rooftop Garden & Solar Deck",
-        height: 30,
-        desc: "Area santai futuristik bertenaga surya untuk simulasi energi mandiri.",
-        cameraPos: { x: 0, y: 42, z: 24 },
-        targetPos: { x: 0, y: 31, z: 0 }
-      }
-    };
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSciFiSound(type = 'focus') {
+      try {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
 
+        if (type === 'focus') {
+          // Cyber glide laser sweep
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'check') {
+          // Mission accomplished chime
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880, now + 0.1); // A5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+      } catch (e) {
+        // Audio might be muted by browser policy before first click
+      }
+    }
+  </script>
+
+  <!-- 3D HOLOGRAM LOGIC & SCENE SETUP -->
+  <script>
+    // --- 6 AVATAR KARAKTER DENGAN DESAIN & TUGAS MASING-MASING ---
     const AGENTS = [
       {
+        id: "dictator",
+        name: "Supreme AI Dictator (Overlord)",
+        role: "MISSION DIRECTOR & MASTER STRATEGIST",
+        color: 0x00f2fe, // Neon Cyan
+        pos: { x: 0, y: 0, z: -1 },
+        icon: "fa-chess-king",
+        gradient: "linear-gradient(135deg, #00f2fe, #0284c7)",
+        isCenter: true,
+        task: "Mengatur orkestrasi 5 AI Agent, memantau alokasi sumber daya, dan memastikan roadmap selesai tepat waktu.",
+        metrics: "👑 Status: Supreme Authority\n⚡ 100% Autonomous Workflow\n🛡️ System Integrity: Optimal",
+        progress: 88,
+        completed: false
+      },
+      {
         id: "cs",
-        name: "CS Agent (Aria)",
+        name: "CS Specialist (Aria)",
         role: "CUSTOMER RELATIONS & TICKETING",
-        floor: 2,
-        pos: { x: -6, y: 11, z: -4 },
-        color: 0x38bdf8,
+        color: 0x38bdf8, // Sky Blue
+        pos: { x: -6, y: 0, z: -4 },
         icon: "fa-headset",
         gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
-        status: "Merespons Chat (Aktif 24/7)",
-        task: "Menangani pendaftaran kursus, pertanyaan teknis via WhatsApp & Livechat tanpa antrean.",
-        metrics: "• 214 Chat terjawab hari ini\n• Response time: 1.8s\n• Resolved: 99.1%"
+        task: "Menangani pendaftaran siswa baru, broadcast info kelas, dan menjawab pertanyaan livechat 24/7.",
+        metrics: "💬 240 Chat aktif terjawab\n⚡ Avg Response: 1.4s\n⭐ CSAT Score: 4.9/5.0",
+        progress: 92,
+        completed: false
       },
       {
         id: "sales",
-        name: "Sales Agent (Vektor)",
-        role: "LEAD CLOSING & FOLLOW-UP",
-        floor: 2,
-        pos: { x: 0, y: 11, z: -5 },
-        color: 0x10b981,
+        name: "Sales Commander (Vektor)",
+        role: "LEAD CONVERSION & PIPELINE",
+        color: 0x10b981, // Emerald Green
+        pos: { x: -6, y: 0, z: 3 },
         icon: "fa-chart-line",
         gradient: "linear-gradient(135deg, #059669, #10b981)",
-        status: "Lead Prospecting & Scheduling",
-        task: "Mengklasifikasikan prospek baru, mengirim penawaran personal, dan booking demo otomatis.",
-        metrics: "• 48 Prospek qualified\n• Conversion rate: 24.6%\n• CRM: Salesforce & HubSpot"
+        task: "Follow-up calon murid VIP, klasifikasi hot leads, dan konfirmasi pembayaran otomatis.",
+        metrics: "📈 52 Qualified Deals\n💰 Pipeline: Rp 128.500.000\n🔥 Closing Rate: 31.4%",
+        progress: 65,
+        completed: false
       },
       {
         id: "marketing",
-        name: "Marketing Studio AI (Krea)",
-        role: "CONTENT & CAMPAIGN CREATOR",
-        floor: 2,
-        pos: { x: 6, y: 11, z: -4 },
-        color: 0xf43f5e,
+        name: "Creative Director (Krea)",
+        role: "CONTENT GENERATOR & SOCIAL REELS",
+        color: 0xf43f5e, // Rose Pink
+        pos: { x: 6, y: 0, z: -4 },
         icon: "fa-wand-magic-sparkles",
         gradient: "linear-gradient(135deg, #e11d48, #f43f5e)",
-        status: "Memproduksi Konten Visual & SEO",
-        task: "Generate ide konten Instagram Reels, copywriting promosi, dan optimasi artikel harian.",
-        metrics: "• 12 Feed & Reel terjadwal\n• Organik traffic: +34.2%\n• Multi-platform auto-poster"
+        task: "Memproduksi video visualisasi hologram 3D, copywriting Instagram Reels, dan jadwal promosi viral.",
+        metrics: "🎨 14 Reels Rendered\n🚀 Reach Instagram: +48.2%\n🎯 Multi-Platform Auto-Sync",
+        progress: 100,
+        completed: true
       },
       {
         id: "dev",
-        name: "Developer Agent (Nexus)",
+        name: "System Architect (Nexus)",
         role: "FULL-STACK AUTOMATION DEV",
-        floor: 2,
-        pos: { x: -6, y: 11, z: 3 },
-        color: 0x8b5cf6,
+        color: 0xa855f7, // Quantum Purple
+        pos: { x: 6, y: 0, z: 3 },
         icon: "fa-laptop-code",
-        gradient: "linear-gradient(135deg, #7c3aed, #8b5cf6)",
-        status: "Refactoring & CI/CD Pipeline",
-        task: "Membuat microservices, integrasi API AI, memantau server, dan deploy kode ke staging.",
-        metrics: "• 18 Commit otomatis hari ini\n• Uptime: 99.98%\n• Auto Test Coverage: 92%"
+        gradient: "linear-gradient(135deg, #7c3aed, #a855f7)",
+        task: "Deploy microservices 3D WebGL, integrasi WebSocket MQTT sensor IoT, dan optimalisasi pipeline.",
+        metrics: "💻 22 Commits hari ini\n⚙️ 0 Build Errors\n⚡ Server Response: 24ms",
+        progress: 80,
+        completed: false
       },
       {
-        id: "admin",
-        name: "Admin & Finance (Ledger)",
-        role: "FINANCIAL RECONCILIATION",
-        floor: 2,
-        pos: { x: 0, y: 11, z: 3 },
-        color: 0xf59e0b,
-        icon: "fa-file-invoice-dollar",
+        id: "finance",
+        name: "Finance & Auditor (Ledger)",
+        role: "PAYMENT AUDIT & INVOICE STREAM",
+        color: 0xf59e0b, // Amber Gold
+        pos: { x: 0, y: 0, z: 5 },
+        icon: "fa-shield-halved",
         gradient: "linear-gradient(135deg, #d97706, #f59e0b)",
-        status: "Rekap Invoice & Pembayaran",
-        task: "Verifikasi bukti transfer bank, pembukuan jurnal otomatis, dan rekonsiliasi kas realtime.",
-        metrics: "• 86 Transaksi terverifikasi\n• Error rate: 0.00%\n• Payment Gateway Sync: OK"
-      },
-      {
-        id: "report",
-        name: "Executive Report AI (Atlas)",
-        role: "BUSINESS INTELLIGENCE & KPI",
-        floor: 2,
-        pos: { x: 6, y: 11, z: 3 },
-        color: 0x06b6d4,
-        icon: "fa-chart-pie",
-        gradient: "linear-gradient(135deg, #0891b2, #06b6d4)",
-        status: "Agregasi Metrik Eksekutif",
-        task: "Menganalisis pendapatan, performa tim AI per jam, dan mengirim ringkasan ke Telegram Founder.",
-        metrics: "• Daily Digest: Disiapkan\n• ROI otomasi: 8.4x\n• Alert anomali: Aman"
+        task: "Rekonsiliasi mutasi bank, verifikasi kwitansi otomatis, dan pelaporan keuangan real-time.",
+        metrics: "🧾 142 Invoices Cleared\n🔒 Audit Trail: 100% Match\n⚖️ Tax & Split Automation",
+        progress: 45,
+        completed: false
       }
     ];
 
-    // --- THREE.JS INITIALIZATION ---
     let scene, camera, renderer, controls;
-    let agentMeshes = [];
-    let currentFloor = 2;
+    let agentGroups = [];
+    let beamLight;
+    let targetHoloRing;
+    let currentAgentIndex = 0;
     let isAutoRotating = false;
-    let selectedAgent = null;
+    let filterMode = 'all';
 
-    const container = document.getElementById('webgl-canvas');
-    const labelsContainer = document.getElementById('labels-container');
+    const labelsContainer = document.getElementById('labelsContainer');
 
-    function init3D() {
-      // Scene
+    // --- INISIALISASI THREE.JS SCENE ---
+    function initScene() {
+      const container = document.getElementById('webgl-canvas');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x050814);
-      scene.fog = new THREE.FogExp2(0x050814, 0.015);
+      scene.fog = new THREE.FogExp2(0x030712, 0.025);
 
-      // Camera
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-      const startFloor = FLOOR_DATA[2];
-      camera.position.set(startFloor.cameraPos.x, startFloor.cameraPos.y, startFloor.cameraPos.z);
+      camera.position.set(0, 10, 18);
 
-      // Renderer
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -581,253 +855,290 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
 
-      // Controls
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.06;
-      controls.target.set(startFloor.targetPos.x, startFloor.targetPos.y, startFloor.targetPos.z);
-      controls.maxPolarAngle = Math.PI / 2.05; // Don't go below ground
-      controls.minDistance = 6;
-      controls.maxDistance = 65;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 - 0.05; // Prevent camera under floor
+      controls.minDistance = 4;
+      controls.maxDistance = 35;
+      controls.target.set(0, 1.5, 0);
 
-      // Lighting
-      setupLighting();
-
-      // Build Building Architecture
-      buildBuilding();
-
-      // Spawn AI Agents
-      spawnAgents();
-
-      // Raycasting for click events
-      setupInteractions();
-
-      // Resize event
-      window.addEventListener('resize', onWindowResize);
-
-      // Start Loop
-      animate();
-    }
-
-    function setupLighting() {
-      const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.7);
+      // Pencahayaan Cyberpunk Hologram
+      const ambientLight = new THREE.AmbientLight(0x0f172a, 2.5);
       scene.add(ambientLight);
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-      dirLight.position.set(20, 45, 20);
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.width = 2048;
-      dirLight.shadow.mapSize.height = 2048;
-      dirLight.shadow.camera.near = 10;
-      dirLight.shadow.camera.far = 80;
-      dirLight.shadow.camera.left = -20;
-      dirLight.shadow.camera.right = 20;
-      dirLight.shadow.camera.top = 20;
-      dirLight.shadow.camera.bottom = -20;
-      scene.add(dirLight);
+      const centerLight = new THREE.PointLight(0x00f2fe, 3, 20);
+      centerLight.position.set(0, 5, 0);
+      scene.add(centerLight);
 
-      // Cyber Cyan & Purple Accent Lights
-      const cyanPoint = new THREE.PointLight(0x06b6d4, 1.5, 30);
-      cyanPoint.position.set(-8, 15, -8);
-      scene.add(cyanPoint);
+      // Floor Grid & Platform Hologram
+      buildCyberFloor();
 
-      const purplePoint = new THREE.PointLight(0xa855f7, 1.5, 30);
-      purplePoint.position.set(8, 15, 8);
-      scene.add(purplePoint);
+      // Spawn 3D Hologram Humanoids
+      spawnHologramCharacters();
 
-      // Grid helper for floor grounding
-      const grid = new THREE.GridHelper(60, 40, 0x1e293b, 0x0f172a);
-      grid.position.y = -0.1;
-      scene.add(grid);
+      // Setup Target Indicator Beam & Ring
+      setupTargetIndicator();
+
+      // Setup Click Raycaster
+      setupRaycaster();
+
+      // Render Task List DOM
+      renderTaskList();
+
+      // Handle Resize
+      window.addEventListener('resize', onWindowResize);
+
+      // Fokuskan ke Dictator/Commander pertama kali
+      setTimeout(() => {
+        selectAgentByIndex(0, false);
+      }, 500);
+
+      animate(0);
     }
 
-    function buildBuilding() {
-      const floorCount = 4;
-      const floorWidth = 22;
-      const floorDepth = 18;
-      const floorHeight = 10;
+    // --- LANTAI & ARENA HOLOGRAM FUTURISTIK ---
+    function buildCyberFloor() {
+      // Grid besar
+      const gridHelper = new THREE.GridHelper(30, 30, 0x00f2fe, 0x1e293b);
+      gridHelper.position.y = -0.01;
+      scene.add(gridHelper);
 
-      for (let i = 1; i <= floorCount; i++) {
-        const floorY = (i - 1) * floorHeight;
-
-        // Floor slab
-        const slabGeo = new THREE.BoxGeometry(floorWidth, 0.4, floorDepth);
-        const slabMat = new THREE.MeshStandardMaterial({
-          color: i === 2 ? 0x0f172a : 0x0b1120,
-          roughness: 0.4,
-          metalness: 0.2
-        });
-        const slab = new THREE.Mesh(slabGeo, slabMat);
-        slab.position.set(0, floorY, 0);
-        slab.receiveShadow = true;
-        scene.add(slab);
-
-        // Floor Grid Lines
-        const floorGrid = new THREE.GridHelper(floorWidth, 12, 0x38bdf8, 0x1e293b);
-        floorGrid.position.set(0, floorY + 0.21, 0);
-        scene.add(floorGrid);
-
-        // Glass boundary railing
-        const glassGeo = new THREE.BoxGeometry(floorWidth, 1.2, floorDepth);
-        const glassMat = new THREE.MeshPhysicalMaterial({
-          color: 0x38bdf8,
-          transparent: true,
-          opacity: 0.15,
-          roughness: 0.1,
-          transmission: 0.6,
-          thickness: 0.5
-        });
-        const glass = new THREE.Mesh(glassGeo, glassMat);
-        glass.position.set(0, floorY + 0.6, 0);
-        scene.add(glass);
-
-        // 4 Corner Pillars
-        const pillarGeo = new THREE.CylinderGeometry(0.3, 0.3, floorHeight, 16);
-        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.2 });
-        const corners = [
-          [-floorWidth/2 + 0.5, -floorDepth/2 + 0.5],
-          [floorWidth/2 - 0.5, -floorDepth/2 + 0.5],
-          [-floorWidth/2 + 0.5, floorDepth/2 - 0.5],
-          [floorWidth/2 - 0.5, floorDepth/2 - 0.5]
-        ];
-        corners.forEach(([cx, cz]) => {
-          const pillar = new THREE.Mesh(pillarGeo, pillarMat);
-          pillar.position.set(cx, floorY + floorHeight/2, cz);
-          pillar.castShadow = true;
-          scene.add(pillar);
-        });
-
-        // Elevator Shaft (Back Core)
-        const shaftGeo = new THREE.BoxGeometry(4, floorHeight, 3);
-        const shaftMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.5 });
-        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
-        shaft.position.set(0, floorY + floorHeight/2, -floorDepth/2 + 1.5);
-        scene.add(shaft);
-
-        // Interior Desks on Floor 2 (Academy)
-        if (i === 2) {
-          buildOfficeDesks(floorY);
-        }
-      }
-    }
-
-    function buildOfficeDesks(floorY) {
-      // Workstations for Agents
-      AGENTS.forEach(ag => {
-        // Table Desk
-        const deskGeo = new THREE.BoxGeometry(2.4, 0.1, 1.4);
-        const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 });
-        const desk = new THREE.Mesh(deskGeo, deskMat);
-        desk.position.set(ag.pos.x, floorY + 0.8, ag.pos.z);
-        desk.castShadow = true;
-        scene.add(desk);
-
-        // Desk Legs
-        const legGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8);
-        const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 });
-        [[-1, -0.5], [1, -0.5], [-1, 0.5], [1, 0.5]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(ag.pos.x + lx, floorY + 0.4, ag.pos.z + lz);
-          scene.add(leg);
-        });
-
-        // Computer Monitor with Glowing Screen
-        const monStand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.1), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-        monStand.position.set(ag.pos.x, floorY + 1.0, ag.pos.z - 0.3);
-        scene.add(monStand);
-
-        const screenGeo = new THREE.BoxGeometry(1.2, 0.7, 0.05);
-        const screenMat = new THREE.MeshStandardMaterial({
-          color: ag.color,
-          emissive: ag.color,
-          emissiveIntensity: 0.6
-        });
-        const screen = new THREE.Mesh(screenGeo, screenMat);
-        screen.position.set(ag.pos.x, floorY + 1.35, ag.pos.z - 0.3);
-        scene.add(screen);
-
-        // Office Chair
-        const chairGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.1, 16);
-        const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
-        const chair = new THREE.Mesh(chairGeo, chairMat);
-        chair.position.set(ag.pos.x, floorY + 0.5, ag.pos.z + 0.8);
-        scene.add(chair);
+      // Glowing Center Platform Ring
+      const circleGeo = new THREE.RingGeometry(0.2, 4.5, 48);
+      const circleMat = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.15,
+        wireframe: true
       });
+      const centerCircle = new THREE.Mesh(circleGeo, circleMat);
+      centerCircle.rotation.x = -Math.PI / 2;
+      centerCircle.position.y = 0.01;
+      scene.add(centerCircle);
+
+      // Outer boundary ring
+      const outerRingGeo = new THREE.RingGeometry(11, 11.2, 64);
+      const outerRingMat = new THREE.MeshBasicMaterial({
+        color: 0x6366f1,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.3
+      });
+      const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+      outerRing.rotation.x = -Math.PI / 2;
+      outerRing.position.y = 0.02;
+      scene.add(outerRing);
     }
 
-    function spawnAgents() {
-      AGENTS.forEach((ag, idx) => {
+    // --- MEMBUAT MODEL 3D KARAKTER HOLOGRAM CYBERNETIC ---
+    function spawnHologramCharacters() {
+      AGENTS.forEach((agent, index) => {
         const group = new THREE.Group();
-        group.position.set(ag.pos.x, ag.pos.y, ag.pos.z + 0.8);
-        group.userData = ag;
+        group.position.set(agent.pos.x, agent.pos.y, agent.pos.z);
+        group.userData = { agentIndex: index, agent: agent };
 
-        // Agent Glowing Avatar Sphere (Head)
-        const headGeo = new THREE.SphereGeometry(0.45, 32, 32);
-        const headMat = new THREE.MeshStandardMaterial({
-          color: ag.color,
-          emissive: ag.color,
-          emissiveIntensity: 0.5,
-          roughness: 0.2,
-          metalness: 0.8
+        const color = agent.color;
+        const isLeader = agent.isCenter;
+
+        // 1. HOLOGRAM PEDESTAL / EMITTER BASE
+        const baseGeo = new THREE.CylinderGeometry(isLeader ? 1.6 : 1.2, isLeader ? 1.8 : 1.4, 0.25, 32);
+        const baseMat = new THREE.MeshStandardMaterial({
+          color: 0x0b1326,
+          metalness: 0.9,
+          roughness: 0.2
         });
-        const head = new THREE.Mesh(headGeo, headMat);
-        head.position.y = 1.6;
-        head.castShadow = true;
-        group.add(head);
+        const base = new THREE.Mesh(baseGeo, baseMat);
+        base.position.y = 0.125;
+        group.add(base);
 
-        // Visor / Eyes
-        const visorGeo = new THREE.BoxGeometry(0.5, 0.12, 0.2);
-        const visorMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const visor = new THREE.Mesh(visorGeo, visorMat);
-        visor.position.set(0, 1.65, 0.35);
-        group.add(visor);
+        // Neon Edge on Base
+        const edgeGeo = new THREE.TorusGeometry(isLeader ? 1.62 : 1.22, 0.03, 16, 48);
+        const edgeMat = new THREE.MeshBasicMaterial({ color: color });
+        const edge = new THREE.Mesh(edgeGeo, edgeMat);
+        edge.rotation.x = Math.PI / 2;
+        edge.position.y = 0.25;
+        group.add(edge);
 
-        // Robotic Body Torso
-        const bodyGeo = new THREE.CylinderGeometry(0.35, 0.4, 0.8, 16);
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
-        const body = new THREE.Mesh(bodyGeo, bodyMat);
-        body.position.y = 0.9;
-        body.castShadow = true;
-        group.add(body);
-
-        // Pulsing Ring at base
-        const ringGeo = new THREE.RingGeometry(0.6, 0.8, 32);
+        // Rotating Holographic Data Rings
+        const ringGeo = new THREE.RingGeometry(isLeader ? 1.8 : 1.35, isLeader ? 1.95 : 1.45, 32);
         const ringMat = new THREE.MeshBasicMaterial({
-          color: ag.color,
+          color: color,
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.7
+          opacity: 0.6,
+          wireframe: true
         });
-        const ring = new THREE.Mesh(ringGeo, ringMat);
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.y = -0.98;
-        group.add(ring);
-        group.userData.ring = ring;
+        const holoRing = new THREE.Mesh(ringGeo, ringMat);
+        holoRing.rotation.x = -Math.PI / 2;
+        holoRing.position.y = 0.3;
+        group.add(holoRing);
+        group.userData.holoRing = holoRing;
+
+        // 2. CHARACTER BODY: PROCEDURAL CYBER HUMANOID
+        const characterGroup = new THREE.Group();
+        characterGroup.position.y = 0.3;
+
+        // Material Hologram Transparan Berpendar
+        const holoBodyMat = new THREE.MeshStandardMaterial({
+          color: color,
+          emissive: color,
+          emissiveIntensity: 0.5,
+          roughness: 0.2,
+          metalness: 0.8,
+          transparent: true,
+          opacity: 0.88,
+          wireframe: false
+        });
+
+        const wireframeMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.25
+        });
+
+        // KEPALA / HELMET
+        const headGeo = new THREE.SphereGeometry(isLeader ? 0.45 : 0.38, 24, 24);
+        const head = new THREE.Mesh(headGeo, holoBodyMat);
+        head.position.y = isLeader ? 2.3 : 1.9;
+        characterGroup.add(head);
+
+        // WIREFRAME SHELL ON HEAD
+        const headWire = new THREE.Mesh(headGeo, wireframeMat);
+        headWire.position.copy(head.position);
+        headWire.scale.set(1.06, 1.06, 1.06);
+        characterGroup.add(headWire);
+
+        // VISOR NEON (GLOWING EYE HUD)
+        const visorGeo = new THREE.BoxGeometry(0.42, 0.12, 0.22);
+        const visorMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const visor = new THREE.Mesh(visorGeo, visorMat);
+        visor.position.set(0, isLeader ? 2.34 : 1.94, 0.26);
+        characterGroup.add(visor);
+
+        // MAHKOTA / ANTENNA DICTATOR
+        if (isLeader) {
+          const crownGeo = new THREE.ConeGeometry(0.18, 0.35, 4);
+          const crownMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true });
+          const crown = new THREE.Mesh(crownGeo, crownMat);
+          crown.position.set(0, 2.85, 0);
+          characterGroup.add(crown);
+
+          // Orbiting Diamond Shards
+          const shardGeo = new THREE.OctahedronGeometry(0.12);
+          const shardMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+          const shards = new THREE.Group();
+          for (let s = 0; s < 4; s++) {
+            const shard = new THREE.Mesh(shardGeo, shardMat);
+            const ang = (s / 4) * Math.PI * 2;
+            shard.position.set(Math.cos(ang) * 0.9, 2.5, Math.sin(ang) * 0.9);
+            shards.add(shard);
+          }
+          characterGroup.add(shards);
+          group.userData.shards = shards;
+        }
+
+        // TORSO CYBER ARMOR
+        const torsoGeo = new THREE.CylinderGeometry(0.32, 0.22, 0.8, 8);
+        const torso = new THREE.Mesh(torsoGeo, holoBodyMat);
+        torso.position.y = isLeader ? 1.55 : 1.25;
+        characterGroup.add(torso);
+
+        // CHEST CORE REACTOR (Pulsing Light)
+        const coreGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        core.position.set(0, isLeader ? 1.6 : 1.3, 0.22);
+        characterGroup.add(core);
+        group.userData.core = core;
+
+        // SHOULDERS & ARMS
+        const shoulderGeo = new THREE.SphereGeometry(0.14, 12, 12);
+        [-0.42, 0.42].forEach(side => {
+          const shoulder = new THREE.Mesh(shoulderGeo, holoBodyMat);
+          shoulder.position.set(side, isLeader ? 1.8 : 1.5, 0);
+          characterGroup.add(shoulder);
+
+          const armGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.6, 8);
+          const arm = new THREE.Mesh(armGeo, holoBodyMat);
+          arm.position.set(side, isLeader ? 1.4 : 1.15, 0);
+          characterGroup.add(arm);
+        });
+
+        // FLOATING HOLO-CARD BEHIND AVATAR (Mini Floating HUD)
+        const hudGeo = new THREE.PlaneGeometry(1.2, 0.5);
+        const hudMat = new THREE.MeshBasicMaterial({
+          color: color,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.4,
+          wireframe: true
+        });
+        const miniHud = new THREE.Mesh(hudGeo, hudMat);
+        miniHud.position.set(0, isLeader ? 2.9 : 2.5, 0);
+        characterGroup.add(miniHud);
+        group.userData.miniHud = miniHud;
+
+        group.add(characterGroup);
+        group.userData.characterGroup = characterGroup;
 
         scene.add(group);
-        agentMeshes.push(group);
+        agentGroups.push(group);
 
-        // Create HTML Floating Tag
-        createAgentDOMTag(ag, idx);
+        // Tag Label DOM
+        createAgentDOMTag(agent, index);
       });
     }
 
-    function createAgentDOMTag(ag, idx) {
-      const tag = document.createElement('div');
-      tag.className = 'agent-tag';
-      tag.id = `tag-${ag.id}`;
-      tag.innerHTML = `<i class="fa-solid ${ag.icon}" style="color:${ag.color.toString(16).padStart(6, '0')}"></i> ${ag.name.split(' ')[0]}`;
-      labelsContainer.appendChild(tag);
-      ag.domTag = tag;
+    // --- SETUP TARGET INDICATOR BEAM (Efek sorotan laser saat tugas dipilih) ---
+    function setupTargetIndicator() {
+      // Cylinder Beam Sorotan Vertikal
+      const beamGeo = new THREE.CylinderGeometry(0.05, 0.9, 12, 16, 1, true);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      beamLight = new THREE.Mesh(beamGeo, beamMat);
+      beamLight.position.set(0, 6, 0);
+      scene.add(beamLight);
+
+      // Rotating Target Scanning Ring
+      const targetGeo = new THREE.RingGeometry(1.4, 1.55, 32);
+      const targetMat = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9
+      });
+      targetHoloRing = new THREE.Mesh(targetGeo, targetMat);
+      targetHoloRing.rotation.x = -Math.PI / 2;
+      targetHoloRing.position.y = 0.05;
+      scene.add(targetHoloRing);
     }
 
-    function setupInteractions() {
+    // --- FLOATING 2D DOM TAGS ---
+    function createAgentDOMTag(agent, index) {
+      const tag = document.createElement('div');
+      tag.className = 'agent-tag';
+      tag.id = `tag-${agent.id}`;
+      tag.innerHTML = `<i class="fa-solid ${agent.icon}" style="color:#${agent.color.toString(16).padStart(6, '0')}"></i> ${agent.name.split(' ')[0]}`;
+      labelsContainer.appendChild(tag);
+      agent.domTag = tag;
+    }
+
+    // --- RAYCASTER KLIK AVATAR 3D ---
+    function setupRaycaster() {
       const raycaster = new THREE.Raycaster();
       const mouse = new THREE.Vector2();
 
       window.addEventListener('pointerdown', (e) => {
-        // Prevent clicking when interacting with UI docks
-        if (e.target.closest('.hud-chip') || e.target.closest('.elevator-dock') || e.target.closest('.agent-card') || e.target.closest('.bottom-hint')) {
+        // Cegah jika klik di dalam panel UI
+        if (e.target.closest('.task-director-panel') || e.target.closest('.agent-card') || e.target.closest('.hud-chip') || e.target.closest('.bottom-hint')) {
           return;
         }
 
@@ -835,103 +1146,83 @@
         mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
         raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(agentMeshes, true);
+        const intersects = raycaster.intersectObjects(agentGroups, true);
 
         if (intersects.length > 0) {
-          let topGroup = intersects[0].object;
-          while (topGroup.parent && !topGroup.userData.id) {
-            topGroup = topGroup.parent;
+          let root = intersects[0].object;
+          while (root.parent && root.userData.agentIndex === undefined) {
+            root = root.parent;
           }
-          if (topGroup && topGroup.userData.id) {
-            openAgentCard(topGroup.userData);
+          if (root && root.userData.agentIndex !== undefined) {
+            selectAgentByIndex(root.userData.agentIndex, true);
           }
         }
       });
     }
 
-    function openAgentCard(agent) {
-      selectedAgent = agent;
-      const card = document.getElementById('agentCard');
-      document.getElementById('agentName').innerText = agent.name;
-      document.getElementById('agentRole').innerText = agent.role;
-      document.getElementById('agentRole').style.color = '#' + agent.color.toString(16).padStart(6, '0');
-      document.getElementById('agentStatus').innerText = agent.status;
-      document.getElementById('agentTask').innerText = agent.task;
-      document.getElementById('agentMetric').innerHTML = agent.metrics.replace(/\n/g, '<br>');
-      document.getElementById('agentAvatar').style.background = agent.gradient;
-      document.getElementById('agentIcon').className = `fa-solid ${agent.icon}`;
+    // --- FUNGSI UTAMA: GANTI TUGAS & MELUNCUR KE AVATAR (CINEMATIC CAMERA GLIDE) ---
+    function selectAgentByIndex(index, shouldPlaySound = true) {
+      if (index < 0 || index >= AGENTS.length) return;
+      currentAgentIndex = index;
+      const agent = AGENTS[index];
 
-      card.classList.add('visible');
-
-      // Smooth focus camera on agent
-      tweenCameraTo({
-        x: agent.pos.x,
-        y: agent.pos.y + 2,
-        z: agent.pos.z + 5
-      }, {
-        x: agent.pos.x,
-        y: agent.pos.y + 1,
-        z: agent.pos.z
-      });
-    }
-
-    function closeAgentCard() {
-      document.getElementById('agentCard').classList.remove('visible');
-      selectedAgent = null;
-    }
-
-    function focusOnAgent() {
-      if (selectedAgent) {
-        tweenCameraTo({
-          x: selectedAgent.pos.x,
-          y: selectedAgent.pos.y + 1.8,
-          z: selectedAgent.pos.z + 3.5
-        }, {
-          x: selectedAgent.pos.x,
-          y: selectedAgent.pos.y + 1.2,
-          z: selectedAgent.pos.z
-        });
+      if (shouldPlaySound) {
+        playSciFiSound('focus');
       }
+
+      // Update Highlight pada List Tugas DOM
+      document.querySelectorAll('.task-card').forEach(c => c.classList.remove('active'));
+      const activeCard = document.getElementById(`task-card-${agent.id}`);
+      if (activeCard) {
+        activeCard.classList.add('active');
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // Update DOM 3D Tags
+      document.querySelectorAll('.agent-tag').forEach(t => t.classList.remove('active-tag'));
+      if (agent.domTag) {
+        agent.domTag.classList.add('active-tag');
+      }
+
+      // Pindahkan Posisi Hologram Laser Beam & Target Ring
+      beamLight.position.x = agent.pos.x;
+      beamLight.position.z = agent.pos.z;
+      beamLight.material.color.setHex(agent.color);
+
+      targetHoloRing.position.x = agent.pos.x;
+      targetHoloRing.position.z = agent.pos.z;
+      targetHoloRing.material.color.setHex(agent.color);
+
+      // Buka & Isi Drawer Inspector Kanan
+      openAgentDrawer(agent);
+
+      // Lakukan Smooth Cinematic Lerp Camera menuju Avatar Karakter Tersebut!
+      const targetCamPos = {
+        x: agent.pos.x + (agent.isCenter ? 0 : (agent.pos.x > 0 ? 3.5 : -3.5)),
+        y: agent.pos.y + (agent.isCenter ? 3.5 : 2.5),
+        z: agent.pos.z + (agent.isCenter ? 6 : 5)
+      };
+
+      const targetLookAt = {
+        x: agent.pos.x,
+        y: agent.pos.y + (agent.isCenter ? 2.0 : 1.4),
+        z: agent.pos.z
+      };
+
+      glideCameraTo(targetCamPos, targetLookAt, 900);
     }
 
-    function interactWithAgent() {
-      if (!selectedAgent) return;
-      alert(`Membuka sesi kolaborasi langsung dengan [${selectedAgent.name}]. Agen ini siap dipanggil via Super Agent Chat!`);
-    }
-
-    function goToFloor(floorNum) {
-      currentFloor = floorNum;
-      document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`floorBtn${floorNum}`).classList.add('active');
-
-      const data = FLOOR_DATA[floorNum];
-      document.getElementById('activeFloorName').innerText = data.name;
-
-      closeAgentCard();
-
-      tweenCameraTo(data.cameraPos, data.targetPos);
-    }
-
-    function toggleAutoRotate() {
-      isAutoRotating = !isAutoRotating;
-      controls.autoRotate = isAutoRotating;
-      controls.autoRotateSpeed = 1.2;
-      const btn = document.getElementById('btnAutoRotate');
-      btn.style.color = isAutoRotating ? '#38bdf8' : '#94a3b8';
-      btn.style.borderColor = isAutoRotating ? '#38bdf8' : 'rgba(255,255,255,0.1)';
-    }
-
-    // Camera animation interpolator
-    let camTween = null;
-    function tweenCameraTo(targetCam, targetLookAt, duration = 1200) {
+    // --- CAMERA TWEEN INTERPOLATOR ---
+    function glideCameraTo(targetCam, targetLookAt, duration = 1000) {
       const startCam = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
       const startLook = { x: controls.target.x, y: controls.target.y, z: controls.target.z };
       const startTime = performance.now();
 
-      function updateTween(now) {
+      function update(now) {
         const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const ease = 0.5 - Math.cos(progress * Math.PI) / 2; // Ease in-out
+        const p = Math.min(elapsed / duration, 1);
+        // Smooth Cubic In-Out Ease
+        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
 
         camera.position.x = startCam.x + (targetCam.x - startCam.x) * ease;
         camera.position.y = startCam.y + (targetCam.y - startCam.y) * ease;
@@ -941,27 +1232,150 @@
         controls.target.y = startLook.y + (targetLookAt.y - startLook.y) * ease;
         controls.target.z = startLook.z + (targetLookAt.z - startLook.z) * ease;
 
-        if (progress < 1) {
-          requestAnimationFrame(updateTween);
+        if (p < 1) {
+          requestAnimationFrame(update);
         }
       }
-      requestAnimationFrame(updateTween);
+      requestAnimationFrame(update);
     }
 
-    // Update 2D Floating DOM Tags Positions
+    // --- RESET OVERVIEW CAMERA ---
+    function resetCameraView() {
+      glideCameraTo({ x: 0, y: 11, z: 18 }, { x: 0, y: 1.5, z: 0 }, 1000);
+      playSciFiSound('focus');
+    }
+
+    // --- RENDER TASK LIST DOM (PANEL KIRI) ---
+    function renderTaskList() {
+      const container = document.getElementById('taskListContainer');
+      container.innerHTML = '';
+
+      let completedCount = 0;
+
+      AGENTS.forEach((agent, idx) => {
+        if (agent.completed) completedCount++;
+
+        // Filter check
+        if (filterMode === 'pending' && agent.completed) return;
+        if (filterMode === 'completed' && !agent.completed) return;
+
+        const colorHex = '#' + agent.color.toString(16).padStart(6, '0');
+        const card = document.createElement('div');
+        card.className = `task-card ${agent.completed ? 'completed' : ''} ${idx === currentAgentIndex ? 'active' : ''}`;
+        card.id = `task-card-${agent.id}`;
+        card.style.setProperty('--card-color', colorHex);
+
+        card.innerHTML = `
+          <div class="task-top">
+            <div class="custom-checkbox" onclick="event.stopPropagation(); toggleTaskCompletionById('${agent.id}')">
+              ${agent.completed ? '<i class="fa-solid fa-check" style="font-size:10px;"></i>' : ''}
+            </div>
+            <div class="task-info">
+              <div class="task-title">${agent.task}</div>
+              <div class="task-meta">
+                <span class="agent-pill" style="color: ${colorHex}; border: 1px solid ${colorHex}40;">
+                  <i class="fa-solid ${agent.icon}"></i> ${agent.name.split(' ')[0]}
+                </span>
+                <span>${agent.completed ? '✓ Selesai' : agent.progress + '%'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Klik kartu untuk glide ke avatar
+        card.addEventListener('click', () => {
+          selectAgentByIndex(idx, true);
+        });
+
+        container.appendChild(card);
+      });
+
+      // Update counters
+      document.getElementById('completionRate').innerText = `${completedCount}/${AGENTS.length} SELESAI`;
+      document.getElementById('activeTasksCount').innerText = `${AGENTS.length - completedCount} Tugas Aktif`;
+    }
+
+    function filterTasks(mode, btn) {
+      filterMode = mode;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTaskList();
+      playSciFiSound('focus');
+    }
+
+    // --- TOGGLE SELESAI PADA TUGAS (CHECK) ---
+    function toggleTaskCompletionById(agentId) {
+      const agIndex = AGENTS.findIndex(a => a.id === agentId);
+      if (agIndex !== -1) {
+        AGENTS[agIndex].completed = !AGENTS[agIndex].completed;
+        if (AGENTS[agIndex].completed) {
+          AGENTS[agIndex].progress = 100;
+          playSciFiSound('check');
+        } else {
+          AGENTS[agIndex].progress = 65;
+          playSciFiSound('focus');
+        }
+
+        renderTaskList();
+        selectAgentByIndex(agIndex, false);
+      }
+    }
+
+    function toggleTaskCompletion() {
+      const agent = AGENTS[currentAgentIndex];
+      toggleTaskCompletionById(agent.id);
+    }
+
+    function nextAvatarTask() {
+      let nextIndex = (currentAgentIndex + 1) % AGENTS.length;
+      selectAgentByIndex(nextIndex, true);
+    }
+
+    // --- UPDATE DRAWER INSPECTOR (KANAN) ---
+    function openAgentDrawer(agent) {
+      const drawer = document.getElementById('agentCard');
+      const colorHex = '#' + agent.color.toString(16).padStart(6, '0');
+
+      document.getElementById('agentName').innerText = agent.name;
+      document.getElementById('agentRole').innerText = agent.role;
+      document.getElementById('agentRole').style.color = colorHex;
+      document.getElementById('agentStatus').innerText = agent.completed ? "Tugas Berhasil Dituntaskan (Idle)" : "Sedang Mengeksekusi Operasi...";
+      document.getElementById('agentTask').innerText = agent.task;
+      document.getElementById('agentProgressBar').style.width = `${agent.progress}%`;
+      document.getElementById('agentProgressPercent').innerText = `${agent.progress}%`;
+      document.getElementById('agentMetric').innerHTML = agent.metrics.replace(/\n/g, '<br>');
+
+      const avatarBox = document.getElementById('agentAvatar');
+      avatarBox.style.background = agent.gradient;
+      document.getElementById('agentIcon').className = `fa-solid ${agent.icon}`;
+
+      const btnToggle = document.getElementById('btnToggleLabel');
+      btnToggle.innerText = agent.completed ? "Batalkan Selesai" : "Tandai Selesai";
+
+      drawer.classList.add('visible');
+    }
+
+    function closeAgentCard() {
+      document.getElementById('agentCard').classList.remove('visible');
+    }
+
+    function toggleAutoRotate() {
+      isAutoRotating = !isAutoRotating;
+      controls.autoRotate = isAutoRotating;
+      controls.autoRotateSpeed = 1.0;
+      const btn = document.getElementById('btnAutoRotate');
+      btn.style.color = isAutoRotating ? 'var(--cyan-neon)' : '#94a3b8';
+      btn.style.borderColor = isAutoRotating ? 'var(--cyan-neon)' : 'rgba(255,255,255,0.1)';
+    }
+
+    // --- UPDATE 2D DOM LABELS SESUAI POSISI KAMERA ---
     function updateDOMTags() {
       const tempV = new THREE.Vector3();
       AGENTS.forEach(ag => {
         if (!ag.domTag) return;
-        if (currentFloor !== ag.floor) {
-          ag.domTag.style.display = 'none';
-          return;
-        }
-
-        tempV.set(ag.pos.x, ag.pos.y + 2.4, ag.pos.z + 0.8);
+        tempV.set(ag.pos.x, ag.pos.y + (ag.isCenter ? 3.3 : 2.7), ag.pos.z);
         tempV.project(camera);
 
-        // Check if behind camera
         if (tempV.z > 1) {
           ag.domTag.style.display = 'none';
           return;
@@ -981,22 +1395,49 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     }
 
+    // --- ANIMATION LOOP (IDLE BREATHING, HOLOGRAM SCAN, ROTATING RINGS) ---
     function animate(time) {
       requestAnimationFrame(animate);
 
       controls.update();
 
-      // Subtle idle animation for agent spheres & rings
-      const t = (time || 0) * 0.003;
-      agentMeshes.forEach((mesh, idx) => {
-        // Head bobbing
-        mesh.children[0].position.y = 1.6 + Math.sin(t + idx * 1.2) * 0.08;
-        mesh.children[1].position.y = 1.65 + Math.sin(t + idx * 1.2) * 0.08;
-        
-        // Ring pulsing scale
-        if (mesh.userData.ring) {
-          const s = 1 + Math.sin(t * 2 + idx) * 0.08;
-          mesh.userData.ring.scale.set(s, s, s);
+      const t = time * 0.002;
+
+      // Animasi Rotasi Target Indicator Ring & Beam Pulse
+      if (targetHoloRing) {
+        targetHoloRing.rotation.z += 0.02;
+      }
+      if (beamLight) {
+        beamLight.material.opacity = 0.25 + Math.sin(t * 3) * 0.1;
+      }
+
+      // Animasi Floating & Idle pada Karakter-karakter Hologram
+      agentGroups.forEach((group, idx) => {
+        const char = group.userData.characterGroup;
+        if (char) {
+          // Bobbing / Levitation effect
+          char.position.y = 0.3 + Math.sin(t * 2 + idx * 1.5) * 0.08;
+        }
+
+        // Rotasi Cincin Hologram Base
+        if (group.userData.holoRing) {
+          group.userData.holoRing.rotation.z -= 0.015;
+        }
+
+        // Mini HUD tilt
+        if (group.userData.miniHud) {
+          group.userData.miniHud.rotation.y = Math.sin(t + idx) * 0.2;
+        }
+
+        // Shards Dictator Orbiting
+        if (group.userData.shards) {
+          group.userData.shards.rotation.y += 0.03;
+        }
+
+        // Core pulsing
+        if (group.userData.core) {
+          const s = 1 + Math.sin(t * 4 + idx) * 0.2;
+          group.userData.core.scale.set(s, s, s);
         }
       });
 
@@ -1005,8 +1446,8 @@
       renderer.render(scene, camera);
     }
 
-    // Launch
-    window.addEventListener('DOMContentLoaded', init3D);
+    // Jalankan Saat Halaman Siap
+    window.addEventListener('DOMContentLoaded', initScene);
   </script>
 </body>
 </html>

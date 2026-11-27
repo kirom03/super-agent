@@ -1,0 +1,14 @@
+{
+  "name": "market_intelligence",
+  "version": "1.0.0",
+  "displayName": "Market & Competitor Intelligence",
+  "description": "Riset pasar komprehensif, benchmarking kompetitor, analisis tren harga, dan sintesis peluang bisnis.",
+  "category": "research",
+  "author": "Bejo AI Core",
+  "risk": "low",
+  "permissions": [
+    "network:http",
+    "filesystem:read",
+    "filesystem:write"
+  ]
+}

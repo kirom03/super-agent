@@ -1,0 +1,16 @@
+{
+  "name": "token_saver_optimizer",
+  "displayName": "Token Saver & Context Optimizer",
+  "version": "1.0.0",
+  "author": "Bejo AI Efficiency Engineering",
+  "category": "efficiency",
+  "description": "Optimasi token cerdas: pemangkasan context berlebih, atomic turn sliding window, kompresi output tool, deduplikasi prompt, dan perutean model efisien untuk menghemat kuota token.",
+  "tools": [
+    "optimize_prompt_tokens"
+  ],
+  "permissions": [
+    "memory:read",
+    "memory:write"
+  ],
+  "risk": "low"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "app_1795239096",
+  "status": "waiting_approval",
+  "created_at": "2026-11-21T12:31:36.455589",
+  "company": "Startup Unicorn",
+  "position": "Lead Backend Engineer",
+  "recipient_email": "recruitment@startupunico.com",
+  "candidate_name": "Muhammad Kirom",
+  "candidate_email": "kirommuhammad650@gmail.com",
+  "subject": "Lamaran Pekerjaan: Lead Backend Engineer - Muhammad Kirom",
+  "body_letter": "Kepada Yth.\nTim Rekrutmen / HRD Startup Unicorn\n\nDengan hormat,\nSehubungan dengan informasi lowongan pekerjaan untuk posisi Lead Backend Engineer di Startup Unicorn, perkenankan saya mengajukan diri untuk bergabung dan berkontribusi secara nyata di perusahaan yang Bapak/Ibu pimpin.\n\nKualifikasi & Keunggulan Utama:\n- Berdasarkan profil CV terunggah (CV_Test_Browser.txt):\n  Nama: Muhammad Kirom Email: kirommuhammad650@gmail.com Keahlian: Python, AI, Cloud Pengalaman: 5 Tahun Fullstack...\n- Menguasai teknologi modern, pemecahan masalah analitis, dan kolaborasi profesional.\n\nBesar harapan saya untuk mendapatkan kesempatan wawancara agar dapat menjelaskan lebih mendalam mengenai kualifikasi dan motivasi saya. Bersama surat ini saya lampirkan curriculum vitae serta berkas pendukung.\n\nAtas perhatian dan kesempatan yang Bapak/Ibu berikan, saya ucapkan terima kasih.\n\nHormat saya,\nMuhammad Kirom\nEmail: kirommuhammad650@gmail.com\nKontak: 08123456789",
+  "attachments": [
+    "lamaran_muhammad_kir_startupunico.pdf",
+    "CV_Test_Browser.txt"
+  ],
+  "pdf_letter": "lamaran_muhammad_kir_startupunico.pdf",
+  "docx_letter": "lamaran_muhammad_kir_startupunico.docx"
+}
